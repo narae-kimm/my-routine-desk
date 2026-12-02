@@ -89,9 +89,66 @@
             color: #a4b0be; background: none; border: none; text-decoration: underline; cursor: pointer;
         }
         .reset-all-btn:hover { color: #ff4757; }
+
+        /* [Voxel Engine 아이디어] 할 일 완료 시 블록 조각으로 부서지기 */
+        .voxel {
+            position: fixed; pointer-events: none; z-index: 200;
+            border-radius: 2px; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.12);
+        }
+        .todo-item.crumbling { visibility: hidden; }
+
+        /* [별이 빛나는 밤 아이디어] 뽀모도로를 시작하면 그림 속으로 들어감 */
+        #sky, #stars { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none;
+            opacity: 0; transform: scale(1.25); transition: opacity 1.6s ease, transform 2.4s ease; }
+        #sky { z-index: 0; }
+        #stars { z-index: 2; }
+        body.focus-mode #sky, body.focus-mode #stars { opacity: 1; transform: scale(1); }
+
+        #star-count { display: none; font-family: 'Jua', sans-serif; font-size: 1.1rem; margin-bottom: 10px; color: #f7e8a4; }
+        #focus-msg { display: none; font-family: 'Jua', sans-serif; font-size: 1rem; color: #cfe3f2; margin-top: 10px; }
+
+        body.focus-mode .greeting-box, body.focus-mode #quote-box,
+        body.focus-mode .todo-container, body.focus-mode .tower-container, body.focus-mode .reset-all-btn { display: none; }
+        body.focus-mode .container { background: transparent; box-shadow: none; backdrop-filter: none; margin-top: 16vh; }
+        body.focus-mode #clock { color: #f7e8a4; font-size: 2rem; text-shadow: 0 0 12px rgba(247, 214, 74, 0.6); }
+        body.focus-mode .timer-container { background: rgba(10, 22, 66, 0.55); backdrop-filter: blur(6px);
+            box-shadow: 0 0 40px rgba(247, 214, 74, 0.25); border: 1px solid rgba(247, 232, 164, 0.3); }
+        body.focus-mode .timer-title { color: #f7e8a4; }
+        body.focus-mode #timer-display { color: #fff6c8; font-size: 4rem; text-shadow: 0 0 18px rgba(255, 246, 200, 0.5); }
+        body.focus-mode #star-count, body.focus-mode #focus-msg { display: block; }
+
+        /* [오늘의 탑] 끝낸 할 일의 조각이 모여 한 층씩 쌓임 */
+        .tower-container { margin-top: 20px; background-color: rgba(255, 255, 255, 0.9); border-radius: 20px; padding: 15px 20px 20px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
+        .tower-header { font-family: 'Jua', sans-serif; font-size: 1.5rem; color: #2f3542; margin-bottom: 4px; }
+        #tower-count { font-size: 1.1rem; color: #ff6b81; margin-left: 6px; }
+        .tower-hint { font-size: 0.85rem; color: #747d8c; margin-bottom: 10px; }
+        .tower-stage { position: relative; min-height: 170px; border-radius: 15px; overflow: hidden;
+            background: linear-gradient(#cfeaff 0%, #eef7ff 60%, #fff4e6 100%);
+            display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-top: 20px; }
+        .tower { display: flex; flex-direction: column-reverse; align-items: center; }
+        .ground { width: 100%; height: 14px; background: #8fd18f; border-top: 3px solid #6ab06a; }
+        .floor { display: grid; gap: 1px; margin-top: 1px; }
+        .floor.hidden { visibility: hidden; }
+        .floor.pop { animation: pop 0.35s ease; }
+        @keyframes pop { 0% { transform: scaleY(0.6); } 60% { transform: scaleY(1.15); } 100% { transform: scaleY(1); } }
+        .cell { width: 10px; height: 10px; border-radius: 2px; box-shadow: inset -1px -1px 0 rgba(0,0,0,0.15); }
+        .tower-top { font-size: 1.5rem; line-height: 1; margin-bottom: 2px; animation: bob 2s ease-in-out infinite; }
+        @keyframes bob { 50% { transform: translateY(-4px); } }
+        /* 25분 집중을 끝낼 때마다 탑 하늘에 별이 하나 */
+        #tower-sky { position: absolute; inset: 0; pointer-events: none; }
+        .sky-star { position: absolute; font-size: 1.1rem; animation: twinkle 2.4s ease-in-out infinite; }
+        .sky-star.new { animation: starPop 0.9s ease, twinkle 2.4s ease-in-out 0.9s infinite; }
+        @keyframes twinkle { 50% { opacity: 0.55; transform: scale(0.9); } }
+        @keyframes starPop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.6) rotate(10deg); } 100% { transform: scale(1); } }
+        #star-total { font-size: 1.1rem; color: #e1b12c; margin-left: 4px; }
+        .tower-empty { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -60%); color: #a4b0be; font-size: 0.9rem; white-space: nowrap; }
+        .todo-item.fade-in { animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 0.7; transform: scale(1); } }
     </style>
 </head>
 <body>
+    <canvas id="sky"></canvas>
+    <canvas id="stars"></canvas>
 
     <div id="name-modal" class="modal-overlay">
         <div class="modal-content">
@@ -119,11 +176,13 @@
         <div class="timer-container">
             <div class="timer-title">🍅 25분 집중! 뽀모도로 타이머</div>
             <div id="timer-display">25:00</div>
+            <div id="star-count">⭐ 0 / 25</div>
             <div>
                 <button class="timer-btn btn-start" onclick="startTimer()">시작</button>
                 <button class="timer-btn btn-pause" onclick="pauseTimer()">일시정지</button>
                 <button class="timer-btn btn-reset" onclick="resetTimer()">초기화</button>
             </div>
+            <div id="focus-msg">1분 집중할 때마다 별이 하나씩 켜져요 · 초기화를 누르면 그림 밖으로 나가요</div>
         </div>
 
         <div class="todo-container">
@@ -134,6 +193,18 @@
                 <button class="add-btn" onclick="addTodo()">추가</button>
             </div>
             <ul class="todo-list" id="todo-list"></ul>
+        </div>
+
+        <!-- [오늘의 탑] -->
+        <div class="tower-container">
+            <div class="tower-header">🏗️ 오늘의 탑 <span id="tower-count">0층</span><span id="star-total"></span></div>
+            <div class="tower-hint">할 일을 끝내면 층이 쌓이고, 25분 집중을 끝내면 탑 하늘에 별이 떠요</div>
+            <div class="tower-stage" id="tower-stage">
+                <div id="tower-sky"></div>
+                <div class="tower-empty" id="tower-empty">첫 번째 층을 기다리는 중…</div>
+                <div class="tower" id="tower"></div>
+                <div class="ground"></div>
+            </div>
         </div>
         
         <!-- 전체 데이터 초기화 버튼 -->
@@ -173,7 +244,7 @@
 
         // [추가] 모든 데이터(이름, 투두리스트) 싹 다 지우는 기능
         function resetAllData() {
-            if(confirm("이름과 작성한 할 일 목록이 모두 지워집니다.\n정말 처음 상태로 초기화하시겠습니까?")) {
+            if(confirm("이름, 할 일 목록, 오늘의 탑과 별이 모두 지워집니다.\n정말 처음 상태로 초기화하시겠습니까?")) {
                 localStorage.clear(); // 로컬 스토리지 데이터 전체 삭제
                 location.reload(); // 새로고침하여 초기화 적용
             }
@@ -181,18 +252,203 @@
 
         // --- 2. 뽀모도로 타이머 로직 ---
         let timeLeft = 25 * 60; let timerId = null;
+        // 주소 끝에 ?demo 를 붙이면 25분이 25초로 빨라짐(확인용)
+        const DEMO = new URLSearchParams(location.search).has('demo');
+        const TICK = DEMO ? 1000 / 60 : 1000;
+
         function updateTimerDisplay() {
             document.getElementById('timer-display').textContent = `${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`;
+            document.getElementById('star-count').textContent = `⭐ ${litStars()} / 25`;
         }
         function startTimer() {
-            if (timerId !== null) return; 
+            if (timerId !== null) return;
+            if (timeLeft === 0) { timeLeft = 25 * 60; updateTimerDisplay(); }
+            stopHearts();
+            enterPainting();
+            document.getElementById('focus-msg').textContent = '1분 집중할 때마다 별이 하나씩 켜져요 · 초기화를 누르면 그림 밖으로 나가요';
             timerId = setInterval(() => {
-                if (timeLeft > 0) { timeLeft--; updateTimerDisplay(); } 
-                else { clearInterval(timerId); timerId = null; alert('🍅 25분 집중 완료! 잠시 휴식하세요!'); }
-            }, 1000);
+                if (timeLeft > 0) { timeLeft--; updateTimerDisplay(); }
+                if (timeLeft === 0) {
+                    clearInterval(timerId); timerId = null;
+                    addFocusStar();
+                    document.getElementById('focus-msg').textContent = '🌌 25분 집중 완료! 밤하늘이 완성됐어요. 초기화를 누르면 탑 하늘에 별이 떠 있어요';
+                }
+            }, TICK);
         }
-        function pauseTimer() { clearInterval(timerId); timerId = null; }
-        function resetTimer() { pauseTimer(); timeLeft = 25 * 60; updateTimerDisplay(); }
+        function pauseTimer() {
+            clearInterval(timerId); timerId = null;
+            if (!document.body.classList.contains('focus-mode')) startHearts();
+        }
+        function resetTimer() {
+            clearInterval(timerId); timerId = null;
+            timeLeft = 25 * 60; updateTimerDisplay();
+            leavePainting();
+            startHearts();
+        }
+
+        // --- [별이 빛나는 밤] 그림 그리기 ---
+        const sky = document.getElementById('sky'), skyCtx = sky.getContext('2d');
+        const starCv = document.getElementById('stars'), starCtx = starCv.getContext('2d');
+        let W = 0, H = 0, DPR = 1, paintLoop = null, starPos = [], litAt = [];
+        function litStars() { return timeLeft === 0 ? 25 : Math.min(25, Math.floor((25 * 60 - timeLeft) / 60)); }
+
+        function seeded(seed) { return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+        function sizeCanvases() {
+            DPR = Math.min(window.devicePixelRatio || 1, 2);
+            W = window.innerWidth; H = window.innerHeight;
+            [sky, starCv].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.getContext('2d').setTransform(DPR, 0, 0, DPR, 0, 0); });
+            // 별 25개 자리(가운데 타이머 쪽은 피함)
+            const rnd = seeded(7); starPos = [];
+            while (starPos.length < 25) {
+                const x = rnd() * W, y = rnd() * H * 0.62;
+                const nearTimer = Math.abs(x - W / 2) < 190 && y > H * 0.12 && y < H * 0.5;
+                const nearMoon = Math.hypot(x - W * 0.86, y - H * 0.13) < 70;
+                if (nearTimer || nearMoon || starPos.some(p => Math.hypot(p.x - x, p.y - y) < 55)) {
+                    if (rnd() < 0.97) continue;
+                }
+                starPos.push({ x, y, r: 3 + rnd() * 4 });
+            }
+            skyCtx.fillStyle = '#0b1a45'; skyCtx.fillRect(0, 0, W, H);
+            for (let i = 0; i < 2500; i++) brush();    // 처음부터 그림이 어느 정도 그려진 상태로
+        }
+
+        // 소용돌이(고흐 그림 가운데의 큰 소용돌이 느낌)
+        function vortices() {
+            return [
+                { x: W * 0.42, y: H * 0.30, r: Math.min(W, H) * 0.22, s: 1.6 },
+                { x: W * 0.62, y: H * 0.36, r: Math.min(W, H) * 0.14, s: -1.3 },
+                { x: W * 0.86, y: H * 0.13, r: Math.min(W, H) * 0.12, s: 1.0 },
+                { x: W * 0.15, y: H * 0.20, r: Math.min(W, H) * 0.10, s: -0.9 }
+            ];
+        }
+        function flow(x, y, V) {
+            const a0 = Math.sin(y * 0.012 + x * 0.004) * 0.5;
+            let vx = Math.cos(a0), vy = Math.sin(a0) * 0.6, swirl = 0;
+            V.forEach(v => {
+                const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 0.01;
+                const w = v.s * Math.exp(-(d * d) / (v.r * v.r));
+                vx += (-dy / d) * w * 2.2; vy += (dx / d) * w * 2.2; swirl += Math.abs(w);
+            });
+            return { a: Math.atan2(vy, vx), swirl };
+        }
+        const SKY = ['#1d3a8a', '#244a9e', '#2b56b0', '#3f73c9', '#5a8fd6', '#7fb0e0', '#a9cdee', '#d8e8f5'];
+        const LAND = ['#0e1f3d', '#162b4f', '#1c3557', '#24405a', '#2c4a3e'];
+        function brush() {
+            const V = vortices();
+            let x = Math.random() * W, y = Math.random() * H;
+            const land = y > H * 0.8;
+            const { swirl } = flow(x, y, V);
+            let color;
+            if (land) color = LAND[Math.floor(Math.random() * LAND.length)];
+            else {
+                const light = Math.min(SKY.length - 1, Math.floor(Math.random() * 4 + swirl * 3));
+                color = Math.random() < 0.015 ? '#f2e7a1' : SKY[light];
+            }
+            skyCtx.strokeStyle = color;
+            skyCtx.globalAlpha = 0.6;
+            skyCtx.lineWidth = 2 + Math.random() * 3;
+            skyCtx.lineCap = 'round';
+            skyCtx.beginPath(); skyCtx.moveTo(x, y);
+            const steps = 6 + Math.floor(Math.random() * 8);
+            for (let i = 0; i < steps; i++) {
+                const a = land ? Math.sin(x * 0.01) * 0.25 : flow(x, y, V).a;
+                x += Math.cos(a) * 4; y += Math.sin(a) * 4;
+                skyCtx.lineTo(x, y);
+            }
+            skyCtx.stroke();
+            skyCtx.globalAlpha = 1;
+        }
+
+        function drawCypress(t) {
+            const bx = W * 0.12, by = H, h = H * 0.62, w = Math.min(90, W * 0.12);
+            starCtx.save();
+            starCtx.fillStyle = '#0c1a14';
+            starCtx.beginPath(); starCtx.moveTo(bx - w / 2, by);
+            for (let i = 0; i <= 10; i++) {
+                const k = i / 10, sway = Math.sin(t / 900 + k * 4) * 6 * k;
+                starCtx.lineTo(bx - (w / 2) * (1 - k) + sway - Math.sin(k * 20) * 6 * (1 - k), by - h * k);
+            }
+            for (let i = 10; i >= 0; i--) {
+                const k = i / 10, sway = Math.sin(t / 900 + k * 4) * 6 * k;
+                starCtx.lineTo(bx + (w / 2) * (1 - k) + sway + Math.sin(k * 18) * 6 * (1 - k), by - h * k);
+            }
+            starCtx.fill();
+            starCtx.strokeStyle = 'rgba(40, 80, 55, 0.7)'; starCtx.lineWidth = 2;
+            for (let i = 0; i < 14; i++) {
+                const k = i / 14, sway = Math.sin(t / 900 + k * 4) * 6 * k;
+                starCtx.beginPath();
+                starCtx.moveTo(bx + sway - 10 * (1 - k), by - h * k);
+                starCtx.quadraticCurveTo(bx + sway + 8, by - h * (k + 0.04), bx + sway, by - h * (k + 0.07));
+                starCtx.stroke();
+            }
+            starCtx.restore();
+        }
+
+        function glow(x, y, r, t, power, color) {
+            for (let i = 3; i >= 1; i--) {
+                const rr = r * (1 + i * 1.3 * power) + Math.sin(t / 500 + i + x) * 1.5;
+                starCtx.beginPath(); starCtx.arc(x, y, rr, 0, Math.PI * 2);
+                starCtx.strokeStyle = `rgba(${color}, ${0.18 * power + 0.05 * (4 - i)})`;
+                starCtx.lineWidth = 3;
+                starCtx.setLineDash([8, 5]); starCtx.lineDashOffset = -t / 60 * (i % 2 ? 1 : -1);
+                starCtx.stroke();
+            }
+            starCtx.setLineDash([]);
+            const g = starCtx.createRadialGradient(x, y, 0, x, y, r * 2.2 * power + 1);
+            g.addColorStop(0, `rgba(255, 252, 225, ${power})`);
+            g.addColorStop(0.5, `rgba(${color}, ${0.8 * power})`);
+            g.addColorStop(1, `rgba(${color}, 0)`);
+            starCtx.fillStyle = g; starCtx.beginPath(); starCtx.arc(x, y, r * 2.2 * power + 1, 0, Math.PI * 2); starCtx.fill();
+        }
+
+        function drawStars(t) {
+            starCtx.clearRect(0, 0, W, H);
+            // 달
+            const mx = W * 0.86, my = H * 0.13, mr = 26;
+            glow(mx, my, mr, t, 1, '247, 200, 70');
+            starCtx.fillStyle = '#f7d64a'; starCtx.beginPath(); starCtx.arc(mx, my, mr, 0, Math.PI * 2); starCtx.fill();
+            starCtx.fillStyle = '#e8a93a'; starCtx.beginPath(); starCtx.arc(mx + 10, my - 6, mr * 0.85, 0, Math.PI * 2); starCtx.fill();
+            // 별
+            const lit = litStars();
+            starPos.forEach((p, i) => {
+                if (i < lit) {
+                    if (!litAt[i]) litAt[i] = t;
+                    const age = Math.min(1, (t - litAt[i]) / 900);
+                    const pulse = 0.9 + Math.sin(t / 600 + i) * 0.1;
+                    if (age < 1) {     // 막 켜진 별: 퍼지는 고리
+                        starCtx.beginPath(); starCtx.arc(p.x, p.y, p.r * (2 + age * 10), 0, Math.PI * 2);
+                        starCtx.strokeStyle = `rgba(255, 240, 160, ${1 - age})`; starCtx.lineWidth = 3; starCtx.stroke();
+                    }
+                    glow(p.x, p.y, p.r, t, age * pulse, '250, 225, 120');
+                } else {
+                    litAt[i] = 0;
+                    starCtx.fillStyle = 'rgba(220, 230, 255, 0.35)';
+                    starCtx.beginPath(); starCtx.arc(p.x, p.y, 1.6, 0, Math.PI * 2); starCtx.fill();
+                }
+            });
+            drawCypress(t);
+        }
+
+        function frame(t) {
+            if (timerId !== null) for (let i = 0; i < 70; i++) brush();   // 집중하는 동안 붓질이 계속 흐름
+            drawStars(t);
+            paintLoop = requestAnimationFrame(frame);
+        }
+        function enterPainting() {
+            if (document.body.classList.contains('focus-mode')) return;
+            sizeCanvases();
+            document.body.classList.add('focus-mode');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (!paintLoop) paintLoop = requestAnimationFrame(frame);
+        }
+        function leavePainting() {
+            document.body.classList.remove('focus-mode');
+            setTimeout(() => {
+                if (!document.body.classList.contains('focus-mode') && paintLoop) { cancelAnimationFrame(paintLoop); paintLoop = null; }
+            }, 1700);
+        }
+        window.addEventListener('resize', () => { if (document.body.classList.contains('focus-mode')) sizeCanvases(); });
 
         // --- 3. 기본 기능 유지 ---
         function updateClock() {
@@ -219,11 +475,15 @@
             heart.style.fontSize = `${Math.random() * 25 + 15}px`;
             const duration = Math.random() * 4 + 4;
             heart.style.animationDuration = `${duration}s`;
-            heart.style.opacity = Math.random() * 0.5 + 0.3; 
+            heart.style.opacity = Math.random() * 0.3 + 0.2; 
             document.body.appendChild(heart);
             setTimeout(() => { heart.remove(); }, duration * 1000);
         }
-        setInterval(createHeart, 500);
+        // [수정] 하트가 정신없다는 의견 → 2.5초에 하나로 줄이고, 뽀모도로 집중 중에는 멈춤
+        let heartTimer = null;
+        function startHearts() { if (heartTimer === null) heartTimer = setInterval(createHeart, 2500); }
+        function stopHearts() { clearInterval(heartTimer); heartTimer = null; }
+        startHearts();
 
         function changeBackgroundColor() {
             const pastelColors = ['#ffb3ba', '#ffdfba', '#ffffba', '#baffc9', '#bae1ff', '#e8ccff'];
@@ -250,10 +510,213 @@
             saveTodos(); renderTodos();
             textInput.value = ''; textInput.focus();
         }
-        function toggleTodo(id) {
+        function toggleTodo(id, checkbox) {
+            const target = todos.find(t => t.id === id);
+            const li = checkbox ? checkbox.closest('.todo-item') : null;
+            const finishing = target && !target.completed;
+
             todos = todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t);
-            saveTodos(); renderTodos();
+            saveTodos();
+
+            if (!finishing) {            // 체크를 풀면 그 층도 빠짐
+                removeFloor(id);
+                renderTodos();
+                return;
+            }
+
+            const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!li || reduce) { addFloor(id, false); renderTodos(); return; }
+
+            addFloor(id, true);          // 새 층 자리를 먼저 만들어 두고(안 보이게)
+            document.getElementById('tower-stage').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            crumble(li, id, () => {      // 조각이 다 모이면 층이 나타남
+                pendingFloors.delete(id);
+                const floor = document.querySelector(`.floor[data-id="${id}"]`);
+                if (floor) { floor.classList.remove('hidden'); floor.classList.add('pop'); }
+                renderTodos();
+                const again = document.querySelector(`.todo-item[data-id="${id}"]`);
+                if (again) again.classList.add('fade-in');
+            });
         }
+
+        // --- [오늘의 탑] 데이터 ---
+        let focusStars = 0, newStar = false;   // 오늘 25분 집중을 끝낸 횟수
+        function addFocusStar() {
+            focusStars++; newStar = true;
+            localStorage.setItem('healingFocusStars', String(focusStars));
+            localStorage.setItem('healingTowerDate', todayKey());
+            renderTower();
+        }
+        let tower = [];                  // 쌓인 층: 끝낸 할 일의 id 순서
+        const pendingFloors = new Set(); // 조각이 날아오는 중인 층
+        function todayKey() { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; }
+        function loadTower() {
+            // '오늘의' 탑이므로 날짜가 바뀌면 새로 시작
+            if (localStorage.getItem('healingTowerDate') === todayKey()) {
+                tower = JSON.parse(localStorage.getItem('healingTower') || '[]');
+            } else { tower = []; saveTower(); localStorage.setItem('healingFocusStars', '0'); }
+            focusStars = Number(localStorage.getItem('healingFocusStars') || 0);
+            renderTower();
+        }
+        function saveTower() {
+            localStorage.setItem('healingTower', JSON.stringify(tower));
+            localStorage.setItem('healingTowerDate', todayKey());
+        }
+        function addFloor(id, hidden) {
+            if (!tower.includes(id)) tower.push(id);
+            if (hidden) pendingFloors.add(id);
+            saveTower(); renderTower();
+        }
+        function removeFloor(id) {
+            tower = tower.filter(x => x !== id); pendingFloors.delete(id);
+            saveTower(); renderTower();
+        }
+        function hash(n) { n = (n ^ 61) ^ (n >>> 16); n = n + (n << 3); n = n ^ (n >>> 4); n = Math.imul(n, 0x27d4eb2d); return Math.abs(n ^ (n >>> 15)); }
+        function renderTower() {
+            const el = document.getElementById('tower');
+            el.innerHTML = '';
+            const colors = ['#ff9aa2', '#ffb7b2', '#ffdac1', '#b5ead7', '#c7ceea', '#a0c4ff', '#ffc6ff', '#fdffb6'];
+            tower.forEach((id, i) => {
+                const h = hash(id % 1000000007);
+                const w = Math.max(5, 16 - i * 2) + (h % 2);       // 위로 갈수록 좁아짐
+                const color = colors[i % colors.length];          // 층마다 다른 색
+                const floor = document.createElement('div');
+                floor.className = 'floor' + (pendingFloors.has(id) ? ' hidden' : '');
+                floor.dataset.id = id;
+                floor.style.gridTemplateColumns = `repeat(${w}, 10px)`;
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < w; c++) {
+                        const cell = document.createElement('div');
+                        cell.className = 'cell';
+                        let bg = color;
+                        if (r === 1 && c > 0 && c < w - 1 && c % 2 === 1) {
+                            bg = ((h >> c) & 1) ? '#fff3b0' : '#6c7a96';  // 창문(불 켜짐/꺼짐)
+                        }
+                        cell.style.background = bg;
+                        floor.appendChild(cell);
+                    }
+                }
+                el.appendChild(floor);
+            });
+            if (tower.length > 0) {
+                const top = document.createElement('div');
+                top.className = 'tower-top';
+                top.textContent = tower.length >= 5 ? '🌟' : '🚩';
+                el.appendChild(top);
+            }
+            document.getElementById('tower-count').textContent = `${tower.length}층`;
+            document.getElementById('star-total').textContent = focusStars ? ` · ⭐ ${focusStars}` : '';
+            const skyEl = document.getElementById('tower-sky');
+            skyEl.innerHTML = '';
+            for (let i = 0; i < focusStars; i++) {
+                const st = document.createElement('div');
+                st.className = 'sky-star' + (newStar && i === focusStars - 1 ? ' new' : '');
+                const hx = hash(i + 11), hy = hash(i + 101);
+                const left = i % 2 ? 58 + (hx % 34) : 6 + (hx % 30);          // 탑 양옆 하늘
+                st.style.left = left + '%';
+                st.style.top = (8 + (hy % 38)) + '%';
+                st.style.animationDelay = newStar && i === focusStars - 1 ? '' : `${(hx % 20) / 10}s`;
+                st.textContent = '⭐';
+                skyEl.appendChild(st);
+            }
+            newStar = false;
+            document.getElementById('tower-empty').style.display = tower.length ? 'none' : 'block';
+        }
+
+        // --- 5. [Voxel Engine 아이디어] 블록 조각으로 부수기 ---
+        function crumble(li, floorId, onDone) {
+            const rect = li.getBoundingClientRect();
+            const badge = li.querySelector('.todo-date-badge').getBoundingClientRect();
+            const text = li.querySelector('.todo-text').getBoundingClientRect();
+            const inside = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            const SIZE = 8;
+            const pieces = [];
+
+            for (let y = rect.top; y < rect.bottom; y += SIZE) {
+                for (let x = rect.left; x < rect.right; x += SIZE) {
+                    const cx = x + SIZE / 2, cy = y + SIZE / 2;
+                    let color = '#ffffff';
+                    if (inside(badge, cx, cy)) color = '#eccc68';
+                    else if (inside(text, cx, cy) && Math.random() < 0.35) color = '#a4b0be';
+                    else if (Math.random() < 0.08) color = '#ff6b81';
+
+                    const p = document.createElement('div');
+                    p.className = 'voxel';
+                    p.style.width = p.style.height = SIZE + 'px';
+                    p.style.left = x + 'px'; p.style.top = y + 'px';
+                    p.style.background = color;
+                    document.body.appendChild(p);
+                    pieces.push({
+                        el: p, x0: x, y0: y, x: 0, y: 0,
+                        delay: (x - rect.left) / rect.width * 250,
+                        vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 6 - 1,
+                        rot: 0, vr: (Math.random() - 0.5) * 20, cell: -1
+                    });
+                }
+            }
+            li.classList.add('crumbling');
+
+            // 새 층의 칸 수만큼 조각을 골라 '일꾼'으로 지정
+            const floorNow = document.querySelector(`.floor[data-id="${floorId}"]`);
+            const cellCount = floorNow ? floorNow.children.length : 0;
+            const order = pieces.map((_, i) => i).sort(() => Math.random() - 0.5);
+            for (let k = 0; k < Math.min(cellCount, pieces.length); k++) pieces[order[k]].cell = k;
+
+            const SCATTER = 300, FLY = 650;
+            const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            const start = performance.now();
+            let finished = false;
+
+            function step(now) {
+                const t = now - start;
+                let busy = false;
+                pieces.forEach(p => {
+                    if (!p.el.isConnected) return;
+                    if (t < p.delay) { busy = true; return; }
+                    const local = t - p.delay;
+
+                    // 날아갈 칸을 매 프레임 다시 찾음(스크롤해도 정확히 도착)
+                    const floor = p.cell >= 0 ? document.querySelector(`.floor[data-id="${floorId}"]`) : null;
+                    const cellEl = floor ? floor.children[p.cell] : null;
+
+                    if (cellEl && local > SCATTER) {
+                        if (p.sx === undefined) {                     // 날아가기 시작하는 순간
+                            p.sx = p.x0 + p.x; p.sy = p.y0 + p.y; p.sr = p.rot;
+                            p.el.style.transition = 'background 0.4s, width 0.4s, height 0.4s';
+                            p.el.style.background = cellEl.style.background;
+                            p.el.style.width = p.el.style.height = '10px';
+                            p.el.style.opacity = 1;
+                        }
+                        const r = cellEl.getBoundingClientRect();
+                        const k = Math.min(1, (local - SCATTER) / FLY), e = ease(k);
+                        const ax = p.sx + (r.left - p.sx) * e;
+                        const ay = p.sy + (r.top - p.sy) * e - Math.sin(Math.PI * e) * 60;   // 살짝 포물선
+                        p.el.style.transform = `translate(${ax - p.x0}px, ${ay - p.y0}px) rotate(${p.sr * (1 - e)}deg)`;
+                        if (k < 1) busy = true;
+                        return;
+                    }
+
+                    p.vy += 0.45; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+                    if (cellEl) { busy = true; }                       // 일꾼은 흩어지는 중
+                    else {
+                        const life = 1 - local / 800;
+                        if (life <= 0) { p.el.remove(); return; }
+                        p.el.style.opacity = life;
+                        busy = true;
+                    }
+                    p.el.style.transform = `translate(${p.x}px, ${p.y}px) rotate(${p.rot}deg)`;
+                });
+
+                if (busy) requestAnimationFrame(step);
+                else if (!finished) {
+                    finished = true;
+                    pieces.forEach(p => p.el.remove());
+                    if (onDone) onDone();
+                }
+            }
+            requestAnimationFrame(step);
+        }
+
         function deleteTodo(id) {
             todos = todos.filter(t => t.id !== id); saveTodos(); renderTodos();
         }
@@ -263,8 +726,9 @@
             todos.forEach(todo => {
                 const li = document.createElement('li');
                 li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+                li.dataset.id = todo.id;
                 li.innerHTML = `
-                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id})">
+                    <input type="checkbox" class="todo-checkbox" ${todo.completed ? 'checked' : ''} onchange="toggleTodo(${todo.id}, this)">
                     <span class="todo-date-badge">${todo.date}</span>
                     <span class="todo-text">${todo.text}</span>
                     <button class="delete-btn" onclick="deleteTodo(${todo.id})">✖</button>
@@ -278,6 +742,7 @@
             loadName();
             setDefaultDate();
             loadTodos();
+            loadTower();
             fetchQuote();
             changeBackgroundColor();
         }
