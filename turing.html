@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사람일까, AI일까?</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,-apple-system,sans-serif;background:#0f1115;color:#e9e9ee;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .wrap{width:100%;max-width:560px}
+  .screen{display:none;animation:fade .5s ease}
+  .screen.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h1{font-size:28px;font-weight:800;line-height:1.35;margin-bottom:14px}
+  p.sub{color:#9a9aa8;line-height:1.7;font-size:15px;margin-bottom:28px}
+  .btn{display:inline-block;border:none;border-radius:14px;padding:15px 22px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:transform .1s,opacity .2s}
+  .btn:active{transform:scale(.97)}
+  .primary{background:#e9e9ee;color:#0f1115;width:100%}
+  .progress{height:4px;background:#23252c;border-radius:4px;margin-bottom:28px;overflow:hidden}
+  .bar{height:100%;background:#e9e9ee;width:0;transition:width .4s}
+  .num{color:#6c6c78;font-size:13px;font-weight:600;letter-spacing:.08em;margin-bottom:12px}
+  .card{background:#181a20;border:1px solid #262830;border-radius:20px;padding:30px 24px;font-size:19px;line-height:1.7;min-height:170px;display:flex;align-items:center;margin-bottom:20px;word-break:keep-all}
+  .choices{display:flex;gap:10px}
+  .choices .btn{flex:1;background:#1d1f26;color:#e9e9ee;border:1px solid #2c2e37;padding:18px}
+  .choices .btn:hover{border-color:#5a5c68}
+  .list{display:flex;flex-direction:column;gap:10px;margin:22px 0 28px}
+  .row{background:#181a20;border:1px solid #262830;border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.6;word-break:keep-all}
+  .row .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;margin-bottom:6px}
+  .human{background:#3a2c1a;color:#f3c37a}
+  .ai{background:#1b2a3c;color:#7fb4f0}
+  .row .you{font-size:12px;color:#6c6c78;margin-left:6px}
+  .row.wrong{border-color:#5b2a2a}
+  .score{font-size:56px;font-weight:800;margin:6px 0 4px}
+  .center{text-align:center}
+  .scan{font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#7fe0a0;line-height:2;min-height:220px;text-align:left;background:#0a0c0f;border:1px solid #1e2a22;border-radius:14px;padding:20px}
+  .big{font-size:72px;font-weight:900;color:#ff6b6b;margin:10px 0}
+  .metrics{text-align:left;background:#181a20;border-radius:14px;padding:18px 20px;font-size:14px;line-height:2;color:#b8b8c4;margin:20px 0 28px}
+  .metrics b{color:#e9e9ee}
+  .final{font-size:22px;line-height:1.8;font-weight:600;word-break:keep-all}
+  .sign{color:#9a9aa8;margin-top:28px;font-size:15px}
+  .why{margin-top:40px;padding-top:28px;border-top:1px solid #262830}
+  .why p{color:#c4c4ce;font-size:15px;line-height:1.85;margin-bottom:14px;word-break:keep-all}
+  .why b{color:#e9e9ee}
+  .rt{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.14em;color:#ff6b6b;border:1px solid #5b2a2a;background:#2a1517;padding:6px 12px;border-radius:999px}
+  .hl{color:#ff6b6b}
+  .sub b{color:#e9e9ee}
+  .pulse{animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(233,233,238,.45)}50%{box-shadow:0 0 0 10px rgba(233,233,238,0)}}
+  .small{color:#6c6c78;font-size:13px;margin-top:22px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 시작 -->
+  <section class="screen on" id="s-intro">
+    <div class="num">BLIND TEST</div>
+    <h1>사람이 쓴 문장일까,<br>AI가 쓴 문장일까?</h1>
+    <p class="sub">문장 10개가 나옵니다. 보이는 대로 골라 주세요.<br>오래 고민하지 않아도 됩니다.</p>
+    <button class="btn primary" onclick="start()">시작하기</button>
+  </section>
+
+  <!-- 문항 -->
+  <section class="screen" id="s-q">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div class="num" id="qnum"></div>
+    <div class="card" id="qtext"></div>
+    <div class="choices">
+      <button class="btn" onclick="answer('human')">🙋 사람</button>
+      <button class="btn" onclick="answer('ai')">🤖 AI</button>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="s-result">
+    <div class="center">
+      <div class="num">RESULT</div>
+      <div class="score" id="score"></div>
+      <p class="sub" id="scoreMsg" style="margin-bottom:0"></p>
+    </div>
+    <button class="btn primary pulse" onclick="toScan()" style="margin-top:22px">그런데, 한 가지 더 있습니다 →</button>
+    <div class="num" style="margin-top:30px">정답 확인</div>
+    <div class="list" id="list" style="margin-top:10px"></div>
+    <p class="small">🙋 사람 문장은 공자의 말 하나를 빼면 모두 이 페이지를 만든 김나래가 이번 학기에 실제로 쓴 말입니다(맞춤법만 다듬음).<br>🤖 AI 문장은 생성형 AI가 '사람처럼' 쓰도록 요청받아 쓴 것입니다.</p>
+  </section>
+
+  <!-- 분석 -->
+  <section class="screen" id="s-scan">
+    <div class="num">ANALYZING RESPONDENT</div>
+    <div class="scan" id="scan"></div>
+  </section>
+
+  <!-- 판정 -->
+  <section class="screen" id="s-verdict">
+    <div class="center">
+      <div class="rt">🔄 REVERSE TURING TEST</div>
+      <h1 style="margin:14px 0 10px">이건 <span class="hl">역(逆) 튜링 테스트</span>였습니다</h1>
+      <p class="sub" style="margin-bottom:6px">튜링 테스트는 <b>기계가 사람인 척</b>할 수 있는지 시험합니다.<br>역 튜링 테스트는 반대로, <b>사람이 자신이 사람임을 증명</b>해야 합니다.<br>지금까지 검사받은 건 문장이 아니라 <b>당신</b>이었습니다.</p>
+      <p class="sub" style="margin:14px 0 0">응답자가 AI일 확률</p>
+      <div class="big" id="prob"></div>
+    </div>
+    <div class="metrics" id="metrics"></div>
+    <button class="btn primary" onclick="show('s-final')">마지막 →</button>
+  </section>
+
+  <!-- 마지막 -->
+  <section class="screen" id="s-final">
+    <p class="sub">방금 본 판정 문장들은 누가 썼을까요?</p>
+    <p class="final" id="finalLine">어디까지가 제 생각이고 어디부터가 AI의 생각인지,<br>저도 이번 학기에 처음 고민해 봤어요.</p>
+    <p class="sign">— 사람, 김나래</p>
+    <div class="why">
+      <div class="num">이 페이지를 만든 이유</div>
+      <p>이번 학기에 AI와 함께 과제를 하면서, 나는 <b>내가 쓴 글과 AI가 쓴 글을 나조차 구분하지 못하게 되는 순간</b>이 가장 두려웠다. 그래서 그 두려움을 그대로 다른 사람에게 건네 보기로 했다. <b>"나는 사람의 글과 AI의 글을 구분할 수 있다"</b>는 믿음을 흔드는 것, 그것이 내가 찾은 가장 확실한 '당황'이었다.</p>
+      <p>처음에는 문장을 시험하는 것처럼 보이지만, 이 테스트는 사실 판단하는 사람을 검사하는 <b>역 튜링 테스트</b>이자 <b>판단하는 사람을 비추는 거울</b>이다. ㅋㅋ나 반말을 섞은 AI 문장을 사람이라고 고르고, 반듯한 사람의 문장을 AI라고 고르는 순간, 우리가 '사람다움'이라고 믿던 기준이 말투 같은 겉모습이었다는 것을 알게 된다.</p>
+      <p>예비 교사로서 나는 앞으로 아이들의 글을 보며 <b>"누가 썼니?"보다 "이 생각은 어디서 왔니?"</b>를 묻는 선생님이 되고 싶다. 아이들 안에서 생각의 씨앗이 먼저 자랄 수 있도록.</p>
+    </div>
+    <p class="small">위의 '응답자가 AI일 확률'은 클릭 속도와 일관성으로 만든 장난스러운 판정이에요.<br>입력한 기록은 어디에도 저장되지 않습니다.</p>
+  </section>
+
+</div>
+
+<script>
+const Q = [
+  {t:"선생님이 되고 싶은 이유를 물으면 아직도 말이 꼬인다. 그냥 어릴 때 내 얘기를 끝까지 들어준 어른이 한 명 있었다.", a:"ai"},
+  {t:"AI를 써야 되냐 말아야 되냐는 이미 논의가 끝난 것 같다. 그렇다면 어떻게 좋은 방향으로 활용할지가 가장 고민해야 될 지점이다.", a:"human"},
+  {t:"아 근데 과제 하다가 새벽 2시 넘으면 그냥 다 귀찮아짐ㅋㅋ 내일의 내가 하겠지", a:"ai"},
+  {t:"나도 생각해 볼 테니까, 너도 최고로 답해 줘야 된다.", a:"human"},
+  {t:"기술은 빠르게 변하지만, 아이들이 스스로 생각하는 힘을 기르는 교육의 본질은 변하지 않는다.", a:"ai"},
+  {t:"'~가 아니라 ~가 아닌' 이런 거 좀 줄여서 다시 써 봐.", a:"human"},
+  {t:"블록이 무너질 때 아까운 게 아니라 이상하게 시원했다.", a:"ai"},
+  {t:"생각의 씨앗이 자라나야 할 아이들이 숙제나 생각을 전부 AI에게 맡기는 건 문제가 될 것 같다.", a:"human"},
+  {t:"솔직히 AI가 쓴 글이랑 내가 쓴 글, 이제 구분 못 하겠다. 그게 좀 무섭다.", a:"ai"},
+  {t:"배우기만 하고 생각하지 않으면 얻는 것이 없다.", a:"human", src:"공자, 『논어』"}
+];
+let i=0, t0=0, times=[], picks=[];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');window.scrollTo(0,0)}
+function start(){show('s-q');render()}
+function render(){
+  document.getElementById('qnum').textContent=`${i+1} / ${Q.length}`;
+  document.getElementById('qtext').textContent=Q[i].t;
+  document.getElementById('bar').style.width=(i/Q.length*100)+'%';
+  t0=performance.now();
+}
+function answer(p){
+  times.push((performance.now()-t0)/1000); picks.push(p);
+  i++; if(i<Q.length) render(); else result();
+}
+function result(){
+  document.getElementById('bar').style.width='100%';
+  const right=Q.filter((q,k)=>q.a===picks[k]).length;
+  document.getElementById('score').textContent=`${right} / ${Q.length}`;
+  document.getElementById('scoreMsg').textContent =
+    right>=8?'대단하네요. 그런데…' : right>=5?'반 정도 맞혔습니다. 동전 던지기와 비슷하네요.' : '대부분 반대로 고르셨습니다.';
+  const L=document.getElementById('list'); L.innerHTML='';
+  Q.forEach((q,k)=>{
+    const ok=q.a===picks[k];
+    L.insertAdjacentHTML('beforeend',`<div class="row ${ok?'':'wrong'}"><span class="tag ${q.a}">${q.a==='human'?'🙋 사람':'🤖 AI'}${q.src?' · '+q.src:''}</span><span class="you">${ok?'맞힘':'→ '+(picks[k]==='human'?'사람':'AI')+'(으)로 고름'}</span><br>${q.t}</div>`);
+  });
+  setTimeout(()=>show('s-result'),300);
+}
+function toScan(){
+  show('s-scan');
+  const avg=times.reduce((a,b)=>a+b,0)/times.length;
+  const sd=Math.sqrt(times.reduce((a,b)=>a+(b-avg)**2,0)/times.length);
+  const cv=sd/avg;
+  const right=Q.filter((q,k)=>q.a===picks[k]).length;
+  let p=50 + (avg<3?18:avg<5?9:avg<8?0:-8) + (cv<.35?16:cv<.6?7:-6) + (right>=8?10:right<=3?6:0);
+  p=Math.max(41,Math.min(94,Math.round(p)));
+  const lines=[
+    '> 응답 기록 불러오는 중...',
+    `> 문항당 평균 판단 시간: ${avg.toFixed(1)}초`,
+    `> 판단 시간의 일관성: ${(100-Math.min(99,cv*100)).toFixed(0)}%`,
+    `> 사람/AI 선택 비율: ${picks.filter(x=>x==='human').length} : ${picks.filter(x=>x==='ai').length}`,
+    '> 망설임 패턴 비교 중...',
+    '> 판정 완료.'
+  ];
+  const S=document.getElementById('scan'); S.innerHTML=''; let k=0;
+  const iv=setInterval(()=>{S.innerHTML+=lines[k]+'<br>';k++;if(k===lines.length){clearInterval(iv);setTimeout(()=>verdict(p,avg,cv,right),1100)}},700);
+}
+function verdict(p,avg,cv,right){
+  show('s-verdict');
+  const el=document.getElementById('prob'); let n=0;
+  const iv=setInterval(()=>{n+=2;if(n>=p){n=p;clearInterval(iv)}el.textContent=n+'%'},25);
+  const r1 = avg<5 ? `문항당 평균 <b>${avg.toFixed(1)}초</b>. 사람은 보통 더 오래 망설입니다.` : `문항당 평균 <b>${avg.toFixed(1)}초</b>. 신중해 보이지만, 그것도 학습된 행동일 수 있습니다.`;
+  const r2 = cv<.6 ? `판단 속도가 <b>지나치게 일정</b>합니다.` : `판단 속도가 들쭉날쭉합니다. <b>사람인 척</b>하는 패턴과 비슷합니다.`;
+  const r3 = right>=8 ? `정답률 <b>${right*10}%</b>. AI는 AI를 잘 알아봅니다.` : `정답률 <b>${right*10}%</b>. 사람의 문장을 사람의 것으로 알아보지 못했습니다.`;
+  document.getElementById('metrics').innerHTML=`· ${r1}<br>· ${r2}<br>· ${r3}`;
+}
+</script>
+</body>
+</html>
