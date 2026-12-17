@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>최적의 부족 · 그림책</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/gaegu@5/700.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:Pretendard,-apple-system,sans-serif;background:#fbf3e6 radial-gradient(#f1e3cc 1px,transparent 1px) 0 0/14px 14px;color:#4a3426;display:flex;justify-content:center;overflow-x:hidden}
+  .wrap{width:100%;max-width:520px;min-height:100vh;padding:22px 20px 40px;display:flex;flex-direction:column;position:relative}
+  /* HUD */
+  .hud{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#9a7a62;font-family:'Gaegu',Pretendard;margin-bottom:18px;opacity:0;transition:opacity .6s}
+  .hud.on{opacity:1}
+  .meter{flex:1;margin:0 12px;height:10px;border:2px solid #c9a98a;background:#fff;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;width:72%;background:#6fb7ff;transition:width .8s,background .8s}
+  /* scene */
+  .scene{flex:1;display:flex;flex-direction:column;justify-content:center;animation:fade .6s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .fire{font-size:54px;text-align:center;margin:10px 0 18px;filter:drop-shadow(0 0 24px #ff8a3d);animation:flick 2.4s infinite}
+  @keyframes flick{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  .opti{font-family:ui-monospace,Menlo,monospace;font-size:16px;font-weight:700;line-height:1.75;color:#1f4a75;background:#d6eaff;border:3px solid #4f7fb0;border-radius:18px;padding:16px 18px 16px;margin:12px 0;white-space:pre-wrap;word-break:keep-all;box-shadow:0 4px 0 #4f7fb0;position:relative}
+  .opti::before{content:"🤖 옵티";display:inline-block;font-family:Pretendard;font-size:13px;font-weight:800;color:#fff;background:#4f7fb0;padding:3px 12px;border-radius:999px;margin-bottom:8px;letter-spacing:.05em}
+  .opti{animation:op .5s ease}@keyframes op{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  .human{font-family:'Gaegu',Pretendard,sans-serif;font-size:23px;line-height:1.5;color:#7a3f1e;margin:12px 0;padding:12px 16px;background:#fff;border:2px solid #e7c9a6;border-radius:18px 18px 18px 4px;word-break:keep-all}
+  .human small{display:block;font-family:Pretendard;font-size:12px;color:#b08a6a;margin-bottom:2px}
+  .narr{color:#7a5a44;font-size:16px;font-family:'Gaegu',Pretendard;font-size:19px;line-height:1.8;margin:10px 0;word-break:keep-all}
+  h1{font-family:'Gaegu',Pretendard;font-size:44px;font-weight:700;color:#7a3f1e;letter-spacing:-.02em;margin-bottom:8px}
+  .era{color:#b08a6a;letter-spacing:.3em;font-size:12px;margin-bottom:26px}
+  .btns{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .btn{border:2.5px solid #5b3a29;border-radius:999px;padding:14px;font-size:20px;font-weight:700;font-family:'Gaegu',Pretendard;box-shadow:0 4px 0 #5b3a29;cursor:pointer;transition:transform .1s}
+  .btn:active{transform:scale(.97)}
+  .b-ai{background:#cfe6ff;color:#2f5f8f}
+  .b-h{background:#ffd6a8;color:#7a3f1e}
+  .b-plain{background:#fff;color:#5b3a29}
+  .tag{display:inline-block;font-size:14px;font-weight:800;margin-left:8px;padding:2px 10px;border-radius:999px;background:#4f7fb0;color:#fff;vertical-align:2px;font-family:Pretendard;animation:tg 1.4s ease-in-out infinite}
+  @keyframes tg{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+  .heal{height:12px;border:2px solid #c9a98a;background:#fff;border-radius:8px;overflow:hidden;margin:14px 0 4px}
+  .heal i{display:block;height:100%;width:0;background:#ff9c9c;transition:width .8s}
+  .small{font-size:13px;color:#a08066}
+  /* dig */
+  .dig{background:#2b2118;border-radius:16px;padding:24px 10px;text-align:center;margin:16px 0;box-shadow:inset 0 0 40px #0008}
+  .dig svg{width:100%;max-width:320px;height:auto}
+  .plate{margin:18px auto 0;background:#fffaf0;border:2.5px solid #5b3a29;color:#3a2a1a;border-radius:6px;padding:14px 16px;max-width:340px;text-align:center;font-weight:700;box-shadow:0 2px 0 #9e8a6a}
+  .plate input{width:100%;margin-top:8px;border:none;border-bottom:2px solid #3a2a1a;background:transparent;font-size:20px;font-family:'Gaegu',Pretendard;text-align:center;color:#3a2a1a;outline:none;padding:4px}
+  .engraved{font-family:'Gaegu',Pretendard;font-size:26px;margin-top:6px}
+  .notice{background:#fff;border:2.5px solid #5b3a29;border-radius:20px;padding:18px;font-size:15px;line-height:1.8;color:#4a3426;margin:14px 0;box-shadow:0 5px 0 #5b3a29}
+  .notice .nt{font-size:12px;color:#4f7fb0;font-weight:700;margin-bottom:8px}
+  .notice b{color:#c4622e}
+  .art{margin:0 -4px 16px;border-radius:22px;overflow:hidden;border:3px solid #5b3a29;box-shadow:0 5px 0 #5b3a29;background:#fff}
+  .art svg{display:block;width:100%;height:auto}
+  .flame{transform-origin:0 0;animation:fl 1.1s ease-in-out infinite}
+  .flame2{transform-origin:0 0;animation:fl 0.8s ease-in-out infinite reverse}
+  @keyframes fl{0%,100%{transform:scaleY(1) scaleX(1)}50%{transform:scaleY(1.12) scaleX(.92)}}
+  .tw{animation:tw 2.6s ease-in-out infinite}
+  @keyframes tw{0%,100%{opacity:.35}50%{opacity:1}}
+  .buzz{animation:bz .25s linear infinite}
+  @keyframes bz{0%,100%{transform:translateX(0)}50%{transform:translateX(2px)}}
+  .agenda{margin:12px 0 4px;padding:16px 18px;border-radius:18px;background:#fff;border:3px solid #4f7fb0;box-shadow:0 4px 0 #4f7fb0;font-size:22px;font-weight:800;line-height:1.4;color:#24476b;word-break:keep-all}
+  .agenda span{display:block;font-size:13px;font-weight:700;color:#6f95bb;margin-bottom:4px;letter-spacing:.05em}
+  .agenda em{display:block;font-style:normal;font-size:14px;font-weight:600;color:#4f7fb0;margin-top:8px;padding-top:8px;border-top:1.5px dashed #aac6e2}
+  .ending{position:relative;text-align:center}
+  .ending.big{margin-top:18px}
+  .ending.big .embers{top:auto;bottom:90px;width:160px;height:200px;margin-left:-80px}
+  .ending .art{animation:breathe 4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+  .slow{opacity:0;animation:slowin 2.2s ease forwards;font-family:'Gaegu',Pretendard;font-size:22px;line-height:1.7;color:#7a3f1e;margin:16px 0;word-break:keep-all}
+  .slow.end{font-size:16px;letter-spacing:.3em;margin-top:34px;opacity:0}
+  .slow.credit{font-family:Pretendard;font-size:12px;color:#a08066;margin-top:8px}
+  @keyframes slowin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .embers{position:absolute;left:50%;top:40px;width:120px;height:120px;margin-left:-60px;pointer-events:none}
+  .embers i{position:absolute;bottom:0;width:4px;height:4px;border-radius:50%;background:#ffb36b;opacity:0;animation:ember 4s ease-out infinite}
+  .embers i:nth-child(1){left:0px;animation-delay:0.00s}.embers i:nth-child(2){left:37px;animation-delay:0.31s}.embers i:nth-child(3){left:74px;animation-delay:0.62s}.embers i:nth-child(4){left:1px;animation-delay:0.93s}.embers i:nth-child(5){left:38px;animation-delay:1.24s}.embers i:nth-child(6){left:75px;animation-delay:1.55s}.embers i:nth-child(7){left:2px;animation-delay:1.86s}.embers i:nth-child(8){left:39px;animation-delay:2.17s}.embers i:nth-child(9){left:76px;animation-delay:2.48s}.embers i:nth-child(10){left:3px;animation-delay:2.79s}.embers i:nth-child(11){left:40px;animation-delay:3.10s}.embers i:nth-child(12){left:77px;animation-delay:3.41s}.embers i:nth-child(13){left:4px;animation-delay:3.72s}.embers i:nth-child(14){left:41px;animation-delay:4.03s}
+  @keyframes ember{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translate(10px,-110px);opacity:0}}
+  .smoke{animation:smoke 3s ease-in-out infinite}
+  @keyframes smoke{0%{opacity:0;transform:translateY(6px)}40%{opacity:.6}100%{opacity:0;transform:translateY(-14px)}}
+  .bag{margin:10px 0 0;padding:10px 14px;border-radius:999px;background:#fff;border:2px dashed #e0b98a;font-family:'Gaegu',Pretendard;font-size:18px;color:#7a3f1e}
+  .bag span{font-size:22px;margin-left:6px}
+  .newitem{margin:12px 0;padding:14px;border-radius:18px;background:#fff4d6;border:2.5px solid #e0a94a;text-align:center;font-family:'Gaegu',Pretendard;font-size:20px;color:#7a3f1e;animation:pop .6s ease}
+  .newitem b{display:block;font-size:26px;margin-top:2px}
+  .newitem span{font-size:16px}
+  .pays{margin:6px 0}
+  .pay{opacity:0;animation:slowin 1s ease forwards;display:flex;gap:10px;align-items:flex-start;background:#fff;border:2px solid #e7c9a6;border-radius:16px;padding:12px 14px;margin:8px 0;font-family:'Gaegu',Pretendard;font-size:19px;line-height:1.45;color:#7a3f1e;word-break:keep-all}
+  .pay span{font-size:26px;line-height:1}
+  @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+  .sn{animation:sn 3s linear infinite}
+  @keyframes sn{from{transform:translate(0,-10px)}to{transform:translate(-8px,30px)}}
+  .sndbtn{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:2.5px solid #5b3a29;background:#fff;font-size:20px;box-shadow:0 3px 0 #5b3a29;cursor:pointer}
+  .talk{display:flex;align-items:flex-end;gap:10px;margin:14px 0}
+  .face{flex:0 0 64px;width:64px;height:64px;border-radius:50%;background:#fff4e2;border:2.5px solid #5b3a29;box-shadow:0 3px 0 #5b3a29;overflow:hidden}
+  .face svg{width:100%;height:100%;display:block}
+  .face .mo{display:none}
+  .face.talking svg{animation:bob .32s ease-in-out infinite}
+  .face.talking .mo{display:block;animation:mouth .22s steps(1) infinite}
+  .face.talking .mc{animation:mouthc .22s steps(1) infinite}
+  @keyframes mouth{0%{opacity:1}50%{opacity:0}}
+  @keyframes mouthc{0%{opacity:0}50%{opacity:1}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  .bub{position:relative;flex:1;background:#fff;border:2.5px solid #5b3a29;border-radius:20px;padding:12px 16px;box-shadow:0 3px 0 #5b3a29;cursor:pointer;min-height:64px}
+  .bub::before{content:"";position:absolute;left:-12px;bottom:16px;border:7px solid transparent;border-right:12px solid #5b3a29}
+  .bub::after{content:"";position:absolute;left:-7px;bottom:18px;border:5px solid transparent;border-right:9px solid #fff}
+  .bub small{display:block;font-size:12px;color:#b08a6a;margin-bottom:2px}
+  .say{font-family:'Gaegu',Pretendard,sans-serif;font-size:22px;line-height:1.45;color:#7a3f1e;word-break:keep-all;min-height:1.45em}
+  .say:not(.done)::after{content:"▍";color:#c9a98a;animation:tw 1s infinite}
+  .opti.alert{border-color:#d93a3a;background:#ffe3e3;box-shadow:0 4px 0 #d93a3a;animation:alertpulse .55s ease-in-out 4}
+  .opti.alert::before{content:"🚨 옵티";background:#d93a3a}
+  .opti .red{color:#d93a3a;font-weight:800;font-size:17px}
+  @keyframes alertpulse{0%,100%{box-shadow:0 4px 0 #d93a3a,0 0 0 0 rgba(217,58,58,.0)}50%{box-shadow:0 4px 0 #d93a3a,0 0 22px 8px rgba(217,58,58,.55)}}
+  body.flash::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 90px 30px rgba(230,40,40,.55);animation:redflash .5s ease-in-out 3 forwards;z-index:50}
+  @keyframes redflash{0%,100%{opacity:0}50%{opacity:1}}
+  .walk,.walk2,.walk3{animation:walk 3.6s ease-in-out forwards}
+  @keyframes walk{from{transform:translateX(-40px)}to{transform:translateX(90px)}}
+  .walk2{animation-duration:4s}.walk3{animation:walk3 4s ease-in-out forwards}
+  @keyframes walk3{from{transform:translateX(0)}to{transform:translateX(120px)}}
+  .bobw{animation:bob2 .45s ease-in-out infinite}
+  @keyframes bob2{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .wave{animation:wave 1.6s linear infinite}@keyframes wave{to{transform:translateX(-16px)}}
+  .fish{animation:fish 2.4s ease-in-out infinite;transform-box:fill-box}@keyframes fish{0%,60%,100%{transform:translateY(0);opacity:0}70%{opacity:1;transform:translateY(-16px)}85%{transform:translateY(-4px)}}
+  .fly1{animation:fly1 1.6s ease-in-out infinite}@keyframes fly1{0%{transform:translate(0,0);opacity:1}80%{transform:translate(-100px,30px);opacity:1}100%{opacity:0;transform:translate(-108px,34px)}}
+  .fly2{animation:fly2 1.6s ease-in-out .8s infinite;opacity:0}@keyframes fly2{0%{transform:translate(0,0);opacity:1}80%{transform:translate(-108px,32px);opacity:1}100%{opacity:0}}
+  .dim{animation:dim 3s ease forwards}@keyframes dim{to{opacity:.15}}
+  .bubbleout{animation:bout 2.6s ease forwards}@keyframes bout{0%,50%{opacity:1}100%{opacity:0}}
+  .stamp{transform-box:fill-box;transform-origin:center;opacity:0;animation:stamp .5s ease 1.4s forwards}@keyframes stamp{from{opacity:0;transform:scale(2)}to{opacity:1;transform:scale(1)}}
+  .zz{opacity:0;animation:zz 2.4s ease-in-out infinite}@keyframes zz{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-24px)}}
+  .note{opacity:0;animation:zz 2.4s ease-in-out infinite}
+  .draw{stroke-dasharray:300;stroke-dashoffset:300;animation:draw 2.4s ease forwards}.draw.d2{animation-delay:1.2s}.d3{opacity:0;animation:fadeup 1s ease 2.2s forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}@keyframes fadeup{to{opacity:1}}
+  .hole{opacity:0;animation:fadeup .3s ease .6s forwards}.hole.h2{animation-delay:1.1s}.hole.h3{animation-delay:1.6s}
+  .bubblein{opacity:0;transform-box:fill-box;transform-origin:bottom;animation:pop .6s ease .5s forwards}
+  .chip{animation:chip 1.4s ease-out infinite;opacity:0}@keyframes chip{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(26px,20px) rotate(90deg)}}
+  .standup{opacity:0;animation:fadeup 1s ease 1.6s forwards}
+  .rain{animation:rain .8s linear infinite}@keyframes rain{from{transform:translateY(-10px);opacity:0}30%{opacity:1}to{transform:translateY(40px);opacity:0}}
+  .cover{opacity:0;animation:coverin 1.2s ease .6s forwards}@keyframes coverin{from{opacity:0;transform:translateY(-30px)}to{opacity:1;transform:none}}
+  .snH{animation:snH 1.1s linear infinite}@keyframes snH{from{transform:translate(20px,-14px)}to{transform:translate(-30px,40px)}}
+  .shiver{animation:shiver .14s linear infinite}.shiver.s2{animation-duration:.11s}.shiver.s3{animation-duration:.17s}
+  @keyframes shiver{0%,100%{transform:translateX(0)}50%{transform:translateX(1.4px)}}
+  .breath{animation:breath 2s ease-out infinite;opacity:0}@keyframes breath{0%{opacity:.8;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(8px,-10px) scale(1.4)}}
+  .wind{animation:wind 1.4s linear infinite}@keyframes wind{from{transform:translateX(40px);opacity:0}50%{opacity:.7}to{transform:translateX(-60px);opacity:0}}
+  .tear{animation:tear 1.8s ease-in infinite}@keyframes tear{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(6px)}}
+  .spear{animation:spear 1.4s ease-in infinite}@keyframes spear{0%{transform:translate(0,0);opacity:1}80%{transform:translate(60px,-14px);opacity:1}100%{opacity:0;transform:translate(64px,-14px)}}
+  .pop{animation:pop .6s ease 1.2s both}
+  .riseup{opacity:.4;transform:translateY(14px);animation:riseup 1s ease forwards}@keyframes riseup{to{opacity:1;transform:none}}
+  .constelglow{animation:cg 1.6s ease-in-out infinite}@keyframes cg{0%,100%{opacity:.6}50%{opacity:1;filter:drop-shadow(0 0 6px #fff4c2)}}
+  .pay2{opacity:0;animation:slowin 1s ease forwards;margin:10px 0}
+  .pay2 .art{margin-bottom:8px}
+  .pay2 p{display:flex;gap:8px;align-items:flex-start;font-family:'Gaegu',Pretendard;font-size:19px;line-height:1.45;color:#7a3f1e;word-break:keep-all;padding:0 4px}
+  .pay2 p span{font-size:22px;line-height:1.1}
+  .fadein{animation:fade 1.2s ease}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hud" id="hud"><span id="day">1일째</span><div class="meter"><i id="eff"></i></div><span id="effTxt">효율 72%</span></div>
+  <div id="stage"></div>
+</div>
+
+<script>
+
+/* ---------- storybook illustrations ---------- */
+const HAIR=[
+ `<path d="M-18 -50 Q-20 -70 -2 -68 Q6 -76 14 -66 Q22 -64 19 -50 Q14 -58 8 -56 Q4 -62 -2 -57 Q-8 -61 -12 -55 Q-16 -58 -18 -50Z" fill="#5a3420" stroke="#3b2418" stroke-width="1.6"/><path d="M-6 -64 q4 -3 8 -1" stroke="#8a5a3a" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+ `<path d="M-18 -48 Q-19 -68 0 -67 Q19 -68 18 -48 Q12 -58 0 -58 Q-12 -58 -18 -48Z" fill="#3e2416" stroke="#2a170d" stroke-width="1.6"/><path d="M16 -56 Q30 -54 26 -38 Q24 -46 18 -48Z" fill="#3e2416" stroke="#2a170d" stroke-width="1.4"/><circle cx="17" cy="-54" r="2.6" fill="#d9573b"/><path d="M-8 -64 q4 -3 8 -1" stroke="#6a4a36" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+ `<path d="M-19 -44 Q-21 -68 0 -68 Q21 -68 19 -44 L15 -46 Q14 -56 0 -57 Q-14 -56 -15 -46Z" fill="#7a4a2a" stroke="#4a2a16" stroke-width="1.6"/><path d="M-17 -54 Q0 -60 17 -54" stroke="#e7d3a2" stroke-width="3" fill="none"/><path d="M13 -58 q8 -10 4 -18 q-4 8 -6 10z" fill="#f2c94c" stroke="#a37d1f" stroke-width="1"/><path d="M-7 -64 q4 -3 8 -1" stroke="#a87a54" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+ `<circle cx="0" cy="-70" r="7" fill="#4a2c1a" stroke="#2a170d" stroke-width="1.4"/><path d="M-18 -48 Q-19 -66 0 -66 Q19 -66 18 -48 Q10 -56 0 -55 Q-10 -56 -18 -48Z" fill="#4a2c1a" stroke="#2a170d" stroke-width="1.6"/><path d="M-3 -76 l6 -4" stroke="#e8e0cf" stroke-width="2.4" stroke-linecap="round"/>`,
+ `<circle cx="0" cy="-70" r="7.5" fill="#f4f2ee" stroke="#5b3a29" stroke-width="1.6"/><path d="M-18 -46 Q-19 -66 0 -66 Q19 -66 18 -46 Q12 -56 0 -55 Q-12 -56 -18 -46Z" fill="#f4f2ee" stroke="#5b3a29" stroke-width="1.6"/><path d="M-8 -62 q5 -3 10 -1" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-12 -40 q2 2 4 1 M12 -40 q-2 2 -4 1" stroke="#c99c7c" stroke-width="1.2" fill="none"/>`
+];
+const FACEV=f=>{if(!f)return '';
+ const blush=(c='#ff9c9c')=>`<ellipse cx="-11" cy="-40" rx="3.4" ry="2.2" fill="${c}" opacity=".65"/><ellipse cx="11" cy="-40" rx="3.4" ry="2.2" fill="${c}" opacity=".65"/>`;
+ if(f===2)return `<path d="M-9 -52 l6 2 M9 -52 l-6 2" stroke="#3b2418" stroke-width="1.3" stroke-linecap="round"/><path d="M-8 -45 q2 1.6 4 0 M4 -45 q2 1.6 4 0" stroke="#2a170d" stroke-width="1.8" fill="none" stroke-linecap="round"/>${blush('#9cc4ff')}<path d="M-3.5 -36 Q0 -39 3.5 -36" stroke="#3b2418" stroke-width="1.5" fill="none" stroke-linecap="round"/><path class="tear" d="M-7 -42 q-1.5 3 0 4 q1.5 -1 0 -4z" fill="#8fd0ff"/>`;
+ if(f===4)return `<path d="M-10 -53 q4 -3 7 -1 M3 -54 q4 -2 7 1" stroke="#3b2418" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="-6" cy="-45" r="3.4" fill="#fff" stroke="#2a170d" stroke-width="1.4"/><circle cx="6" cy="-45" r="3.4" fill="#fff" stroke="#2a170d" stroke-width="1.4"/><circle cx="-6" cy="-45" r="1.5" fill="#2a170d"/><circle cx="6" cy="-45" r="1.5" fill="#2a170d"/>${blush()}<ellipse cx="0" cy="-37" rx="3" ry="4" fill="#a3423a" stroke="#3b2418" stroke-width="1.3"/>`;
+ if(f===3)return `<path d="M-9 -45 q3 -3.5 6 0 M3 -45 q3 -3.5 6 0" stroke="#2a170d" stroke-width="1.9" fill="none" stroke-linecap="round"/>${blush()}<path d="M-4 -39 Q0 -33 4 -39 Z" fill="#a3423a" stroke="#3b2418" stroke-width="1.2"/>`;
+ return `<path d="M-9 -50 q3 -2 6 0 M3 -50 q3 -2 6 0" stroke="#3b2418" stroke-width="1.3" fill="none" stroke-linecap="round"/><ellipse cx="-6" cy="-45" rx="2.4" ry="3" fill="#2a170d"/><ellipse cx="6" cy="-45" rx="2.4" ry="3" fill="#2a170d"/><circle cx="-5.2" cy="-46.2" r="1" fill="#fff"/><circle cx="6.8" cy="-46.2" r="1" fill="#fff"/>${blush()}<path d="M-3.5 -38.5 Q0 -35.5 3.5 -38.5" stroke="#3b2418" stroke-width="1.5" fill="none" stroke-linecap="round"/>`};
+const kid=(x,y,c='#c98b52',s=1,face=1,v)=>{v=v??(Math.abs(Math.round(x))%4);return `<g transform="translate(${x},${y}) scale(${s})">
+<ellipse cx="0" cy="3" rx="15" ry="3.2" fill="#000" opacity=".18"/>
+<rect x="-9" y="-6" width="7" height="9" rx="3" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6"/><rect x="2" y="-6" width="7" height="9" rx="3" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6"/>
+<path d="M-10 0 h9 v3 h-9z M1 0 h9 v3 h-9z" fill="#7a4a2a"/>
+<rect x="-20" y="-27" width="6" height="16" rx="3" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6" transform="rotate(10 -17 -27)"/>
+<rect x="14" y="-27" width="6" height="16" rx="3" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6" transform="rotate(-10 17 -27)"/>
+<path d="M-15 -30 Q-2 -34 14 -28 L16 -4 L11 -7 L6 -2 L0 -6 L-6 -2 L-11 -7 L-16 -3 Z" fill="${c}" stroke="#5b3a29" stroke-width="2"/>
+<path d="M4 -31 Q14 -28 14 -28 L16 -4 L11 -7 L6 -2 L4 -4Z" fill="#000" opacity=".12"/>
+<path d="M-15 -30 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -2 5 1" stroke="#f3e3c3" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="-7" cy="-18" r="2.2" fill="#5a3420" opacity=".55"/><circle cx="5" cy="-21" r="1.8" fill="#5a3420" opacity=".55"/><circle cx="8" cy="-11" r="2.4" fill="#5a3420" opacity=".55"/><circle cx="-3" cy="-9" r="1.6" fill="#5a3420" opacity=".55"/>
+<path d="M-7 -34 Q0 -29 7 -34" stroke="#8a6a4a" stroke-width="1.2" fill="none"/><path d="M-2 -31 l2 4 2 -4z" fill="#fffaf0" stroke="#8a6a4a" stroke-width=".8"/>
+<circle cx="-17" cy="-46" r="3.4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.4"/><circle cx="17" cy="-46" r="3.4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.4"/>
+<circle cx="0" cy="-47" r="17" fill="#ffe2c4" stroke="#5b3a29" stroke-width="2.2"/>
+<path d="M-12 -38 Q0 -30 12 -38" stroke="#f5c9a4" stroke-width="3" fill="none" opacity=".7"/>
+${HAIR[v]}
+${FACEV(face)}
+</g>`};
+const kidLying=(x,y,m)=>`<g transform="translate(${x},${y})">
+<ellipse cx="0" cy="2" rx="44" ry="4" fill="#000" opacity=".18"/>
+<path d="M-24 0 Q-24 -18 0 -19 Q26 -18 40 -10 Q44 -2 34 0 Z" fill="#c98b52" stroke="#5b3a29" stroke-width="2"/>
+<path d="M-18 -17 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0 q3 -3 6 0" stroke="#f3e3c3" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="-4" cy="-10" r="2" fill="#5a3420" opacity=".55"/><circle cx="10" cy="-12" r="1.6" fill="#5a3420" opacity=".55"/>
+<rect x="16" y="-14" width="26" height="11" rx="5.5" fill="#fffaf0" stroke="#c97d6a" stroke-width="1.8"/><path d="M21 -14 v11 M27 -14 v11 M33 -14 v11" stroke="#e7b3a6" stroke-width="1.2"/>
+<path d="M28 -15 l3 -6 M32 -16 l5 -4" stroke="#ff7a5a" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="-36" cy="-12" r="14" fill="#ffe2c4" stroke="#5b3a29" stroke-width="2.2"/>
+<path d="M-50 -14 Q-50 -30 -36 -28 Q-26 -30 -24 -20 Q-30 -24 -34 -22 Q-40 -26 -44 -20Z" fill="#5a3420" stroke="#3b2418" stroke-width="1.4"/>
+${m==='smile'?`<path d="M-42 -11 q3 -3.5 6 0 M-34 -11 q3 -3.5 6 0" stroke="#2a170d" stroke-width="1.7" fill="none" stroke-linecap="round"/>`:`<path d="M-42 -12 q3 2 6 0 M-34 -12 q3 2 6 0" stroke="#3b2418" stroke-width="1.5" fill="none" stroke-linecap="round"/>`}
+<ellipse cx="-44" cy="-6" rx="3" ry="2" fill="#ff9c9c" opacity=".65"/><ellipse cx="-27" cy="-6" rx="3" ry="2" fill="#ff9c9c" opacity=".65"/>
+${m==='smile'?`<path d="M-39 -6 Q-35 -1 -31 -6 Z" fill="#a3423a" stroke="#3b2418" stroke-width="1.2"/>`:`<path d="M-38 -5 Q-35 -7 -32 -5" stroke="#3b2418" stroke-width="1.4" fill="none"/>`}
+${m==='smile'?'':`<path d="M-30 -24 q2 -4 0 -7" stroke="#7fb4f0" stroke-width="1.6" fill="none" stroke-linecap="round"/>`}
+</g>`;
+const fire=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})" filter="url(#wob)"><path d="M-22 4 L22 -4 M-22 -4 L22 4" stroke="#8a5a3a" stroke-width="6" stroke-linecap="round"/><path class="flame" d="M0 -38 C16 -20 18 -6 0 0 C-18 -6 -16 -20 0 -38Z" fill="#ff9a5a" stroke="#c4622e" stroke-width="1.6"/><path class="flame2" d="M0 -22 C8 -12 9 -5 0 -1 C-9 -5 -8 -12 0 -22Z" fill="#ffe08a"/></g>`;
+const starsK=n=>{let o='';for(let i=0;i<n;i++){const x=(i*67)%320,y=(i*29)%60+8;o+=`<path class="tw" style="animation-delay:${(i%6)*.45}s" transform="translate(${x},${y}) scale(${i%3?0.5:0.8})" d="M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8Z" fill="#fff4c2"/>`}return o};
+const moon=(x,y)=>`<g filter="url(#wob)"><circle cx="${x}" cy="${y}" r="16" fill="#fff1b8"/><circle cx="${x+7}" cy="${y-4}" r="14" fill="#2f3a6b"/></g>`;
+const hills=(c1='#4d5f8a',c2='#3c4a72')=>`<path d="M0 120 Q60 92 130 112 Q200 130 260 104 Q300 94 320 102 L320 150 L0 150Z" fill="${c1}" filter="url(#wob)"/><path d="M0 132 Q90 118 170 132 Q250 146 320 128 L320 150 L0 150Z" fill="${c2}"/>`;
+const opti=(x,y)=>`<g transform="translate(${x},${y})" filter="url(#wob)"><path d="M-16 0 Q-18 -46 0 -48 Q18 -46 16 0Z" fill="#bfe1ff" stroke="#4f7fb0" stroke-width="2"/><rect x="-8" y="-34" width="16" height="9" rx="4" fill="#4f7fb0"/><circle cx="-3" cy="-29.5" r="1.6" fill="#e6f4ff"/><circle cx="3" cy="-29.5" r="1.6" fill="#e6f4ff"/><path d="M-6 -16 h12" stroke="#4f7fb0" stroke-width="2" stroke-linecap="round"/></g>`;
+const defs=`<defs><filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter><radialGradient id="g"><stop offset="0" stop-color="#ffcf8a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf8a" stop-opacity="0"/></radialGradient><linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3a6b"/><stop offset="1" stop-color="#6b5a8a"/></linearGradient><linearGradient id="day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7c2"/><stop offset="1" stop-color="#f4c99a"/></linearGradient></defs>`;
+/*GLOWMARK*/const glow=(x,y)=>`<circle cx="${x}" cy="${y}" r="70" fill="url(#g)"/>`;
+const svg=(inner,bg='night',h=150)=>`<div class="art"><svg viewBox="0 0 320 ${h}">${defs}<rect width="320" height="${h}" fill="url(#${bg})"/>${inner}</svg></div>`;
+const ART={
+ camp:()=>svg(`${starsK(14)}${moon(276,30)}${hills()}${glow(160,112)}${kid(96,126,'#c98b52',.9)}${kid(128,128,'#b07a48',.8)}${kid(194,126,'#d9a066',.9)}${kid(224,128,'#a8763f',.8)}${fire(160,124)}${opti(290,132)}`),
+ fall:()=>svg(`${starsK(8)}${moon(50,28)}<path d="M0 150 L0 100 Q40 76 90 90 Q140 60 190 82 Q240 70 320 88 L320 150Z" fill="#5a6890" filter="url(#wob)"/><ellipse cx="190" cy="118" rx="30" ry="12" fill="#7d86a8" filter="url(#wob)"/>${kidLying(150,138)}${kid(226,134,'#d9a066',.75,4)}${kid(258,132,'#a8763f',.75,4)}${kid(290,134,'#b07a48',.7,4)}<g class="pop" style="animation-delay:.2s"><text x="218" y="68" font-size="22" font-weight="900" fill="#ff5a4a">!</text><text x="250" y="64" font-size="22" font-weight="900" fill="#ff5a4a">!?</text><text x="284" y="70" font-size="20" font-weight="900" fill="#ff5a4a">!</text></g>`),
+ cave:()=>svg(`<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${starsK(5)}${glow(160,118)}${kidLying(118,138,'smile')}${kid(206,134,'#c98b52',.85)}${fire(162,130,.75)}`),
+ elder:()=>svg(`${starsK(22)}<g class="tw"><path transform="translate(258,30) scale(1.6)" d="M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8Z" fill="#fff4c2"/></g>${hills()}<g filter="url(#wob)">${kid(128,130,'#9a8470',.9,1,4)}<path d="M146 84 l4 48" stroke="#8a5a3a" stroke-width="4" stroke-linecap="round"/></g>${kid(176,132,'#d9a066',.75)}<path d="M184 96 Q220 50 252 34" stroke="#fff4c2" stroke-dasharray="3 5" stroke-width="1.6" fill="none"/>`),
+ healed:()=>svg(`<circle cx="160" cy="150" r="90" fill="#ffd68a" opacity=".55"/>${hills('#a6c98a','#86b06e')}<g>${kid(140,128,'#d9a066')}<path d="M126 88 l-12 -18 M154 88 l12 -18" stroke="#5b3a29" stroke-width="2" /><path d="M126 88 l-12 -18 M154 88 l12 -18" stroke="#ffe2c4" stroke-width="5" stroke-linecap="round"/></g>${kid(192,128,'#c98b52',.9)}<g class="tw">${[0,1,2].map(i=>`<path transform="translate(${110+i*50},${40+(i%2)*14}) scale(.9)" d="M0 -6 L1.8 -1.8 L6 0 L1.8 1.8 L0 6 L-1.8 1.8 L-6 0 L-1.8 -1.8Z" fill="#fff"/>`).join('')}</g>`,'day'),
+ empty:()=>svg(`<rect width="320" height="150" fill="#e8c9a0"/><path d="M0 70 Q160 56 320 70 L320 150 L0 150Z" fill="#c9a07a" filter="url(#wob)"/><circle cx="90" cy="104" r="5" fill="#a07a5a"/><circle cx="214" cy="116" r="4" fill="#a07a5a"/><path d="M150 98 l12 -5 7 9 -12 5z" fill="#8a6a4a"/>`,'day'),
+ dig:()=>svg(`<rect width="320" height="150" fill="#e8c9a0"/><path d="M0 40 Q160 26 320 40 L320 150 L0 150Z" fill="#c9a07a" filter="url(#wob)"/><g transform="translate(0,26)" filter="url(#wob)"><g fill="#fffaf0" stroke="#8a6a4a" stroke-width="2"><circle cx="44" cy="44" r="18"/><circle cx="40" cy="70" r="15"/><rect x="50" y="46" width="220" height="20" rx="10"/><circle cx="278" cy="44" r="16"/><circle cx="282" cy="70" r="15"/><ellipse cx="164" cy="56" rx="20" ry="15" fill="#fff1d6"/></g><path d="M157 43 l6 9 -5 7 7 8" stroke="#c97d6a" stroke-width="2" fill="none"/></g>`,'day'),
+ snow:()=>svg(`${hills('#9aa6c6','#8592b4')}${Array.from({length:40},(_,k)=>`<circle class="sn" style="animation-delay:${(k%10)*.3}s" cx="${(k*41)%320}" cy="${(k*23)%120}" r="${k%3?1.6:2.4}" fill="#fff"/>`).join('')}${kid(110,128,'#c98b52',.8)}${kid(140,130,'#b07a48',.7)}${kid(200,128,'#d9a066',.8)}${kid(232,130,'#a8763f',.7)}`,'night'),
+ phone:()=>svg(`<rect width="320" height="150" fill="#f6e3c8"/><g filter="url(#wob)"><rect x="112" y="8" width="96" height="134" rx="18" fill="#fffaf0" stroke="#5b3a29" stroke-width="2.4"/><rect x="122" y="24" width="76" height="100" rx="8" fill="#dbe9f7"/><rect x="128" y="36" width="64" height="28" rx="6" fill="#fff"/><rect x="134" y="44" width="34" height="4" rx="2" fill="#4f7fb0"/><rect x="134" y="53" width="48" height="4" rx="2" fill="#a9c2dc"/></g><g class="buzz"><path d="M98 58 q-8 8 0 16 M88 54 q-12 12 0 24" stroke="#4f7fb0" fill="none" stroke-width="2"/><path d="M222 58 q8 8 0 16 M232 54 q12 12 0 24" stroke="#4f7fb0" fill="none" stroke-width="2"/></g>`,'day'),
+ out:()=>svg(`${starsK(16)}${hills()}<g filter="url(#wob)"><path d="M-22 4 L22 -4 M-22 -4 L22 4" transform="translate(160,128)" stroke="#6b5a4a" stroke-width="6" stroke-linecap="round"/></g><path class="smoke" d="M160 118 q-8 -12 0 -24 q8 -12 0 -24" stroke="#c9c0d6" stroke-width="3" fill="none" opacity=".6"/>`),
+ lastfire:()=>svg(`${starsK(26)}<path d="M0 230 Q60 200 130 218 Q200 236 260 210 Q300 200 320 208 L320 280 L0 280Z" fill="#4d5f8a" filter="url(#wob)"/><path d="M0 246 Q90 232 170 246 Q250 260 320 242 L320 280 L0 280Z" fill="#3c4a72"/><circle cx="160" cy="200" r="120" fill="url(#g)"/>${fire(160,236,2.6)}`,'night',280)
+};
+const fireSvg=fire;
+
+/* ---------- animated scenes ---------- */
+const A=(cls,inner,st='')=>`<g class="${cls}" style="${st}"><g class="bobw">${inner}</g></g>`;
+const meat=(x,y,s=1)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-6 -2 Q-8 -10 0 -10 Q8 -10 6 -2 Q4 3 0 3 Q-4 3 -6 -2Z" fill="#c6543a" stroke="#5b3a29" stroke-width="1.4"/><rect x="-1.5" y="2" width="3" height="7" rx="1.5" fill="#fffaf0" stroke="#5b3a29" stroke-width="1"/><circle cx="-2" cy="10" r="2" fill="#fffaf0" stroke="#5b3a29" stroke-width="1"/><circle cx="2" cy="10" r="2" fill="#fffaf0" stroke="#5b3a29" stroke-width="1"/></g>`;
+const note=(x,y,d)=>`<text class="note" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="14" fill="#fff4c2">♪</text>`;
+const zz=(x,y,d)=>`<text class="zz" style="animation-delay:${d}s" x="${x}" y="${y}" font-size="12" font-weight="700" fill="#e6ecff">Z</text>`;
+const sky=(bg)=>bg;
+const deerPath="M60 46 l14 -6 l14 2 l6 -8 m-6 8 l4 -10 M74 40 l-4 14 M88 42 l2 14";
+const snowfall=(n,heavy)=>Array.from({length:n},(_,k)=>`<circle class="${heavy?'snH':'sn'}" style="animation-delay:${((k*37)%30)/10}s" cx="${(k*29)%340}" cy="${(k*17)%140-10}" r="${k%4?1.6:2.6}" fill="#fff"/>`).join('');
+const SC={
+ river:()=>svg(`<path d="M220 150 Q250 110 240 80 Q232 50 260 30 L320 30 L320 150Z" fill="#7fc3ea" filter="url(#wob)"/><path class="wave" d="M236 70 q8 -4 16 0 t16 0 M244 100 q8 -4 16 0 t16 0 M250 130 q8 -4 16 0 t16 0" stroke="#e6f6ff" stroke-width="2" fill="none"/><path class="fish" d="M270 90 q6 -6 12 0 q-6 6 -12 0z M282 90 l5 -4 v8z" fill="#f2a65a"/>${hills('#a6c98a','#86b06e')}${A('walk',`${kid(40,128,'#c98b52',.75)}${kid(70,130,'#b07a48',.7)}${kid(100,128,'#d9a066',.75)}${kid(128,130,'#a8763f',.7)}`)}<text x="300" y="24" font-size="14" text-anchor="end" fill="#2f5f8f" font-weight="700">동쪽 강가 →</text>`,'day'),
+ food:()=>svg(`${hills('#c9a07a','#b08a66')}<ellipse cx="160" cy="118" rx="28" ry="7" fill="#8a5a3a"/>${meat(150,108)}${meat(166,106)}${meat(158,100)}
+  ${kid(52,132,'#c98b52',.72,3)}${meat(52,140,.8)}${meat(64,140,.8)}${meat(40,140,.8)}
+  ${kid(110,132,'#d9a066',.68,1)}${meat(110,140,.7)}
+  ${kid(214,132,'#b07a48',.68,2)}
+  ${kid(266,132,'#a8763f',.62,2)}<text x="252" y="146" font-size="9" fill="#5b3a29">기여도 0</text>
+  ${A('fly1',meat(160,104,.8))}${A('fly2',meat(160,104,.8))}${opti(300,140)}<text x="40" y="22" font-size="11" fill="#7a3f1e" font-weight="700">사냥 기여도 순 분배</text>`,'day'),
+ nostory:()=>svg(`${starsK(12)}${hills()}${glow(160,112)}<g class="dim">${fire(160,124)}</g>${kid(110,128,'#9a8470',.75,1,4)}<g class="bubbleout"><rect x="70" y="30" width="96" height="30" rx="14" fill="#fff" stroke="#5b3a29" stroke-width="2"/><text x="118" y="50" font-size="12" text-anchor="middle" fill="#7a3f1e">옛날 옛적에…</text></g>${kid(200,130,'#c98b52',.7,0)}${kid(230,130,'#d9a066',.7,0)}${zz(212,78,0)}${zz(240,74,.6)}<g class="stamp"><circle cx="160" cy="70" r="30" fill="none" stroke="#d93a3a" stroke-width="5"/><path d="M140 50 L180 90 M180 50 L140 90" stroke="#d93a3a" stroke-width="6" stroke-linecap="round"/></g>`),
+ // --- making with Nuri (cave) ---
+ mk_art:()=>svg(`<rect width="320" height="150" fill="#8a7462"/><path d="M0 150 L0 0 L170 0 Q150 60 160 150Z" fill="#a8927e" filter="url(#wob)"/><path class="draw" d="${deerPath}" transform="translate(-10,10) scale(1.3)" stroke="#b8402a" stroke-width="3" fill="none" stroke-linecap="round"/><path class="draw d2" d="M30 40 l-14 22 M30 40 l14 -4" transform="translate(110,20)" stroke="#b8402a" stroke-width="3" fill="none" stroke-linecap="round"/><g class="draw d3"><circle cx="40" cy="110" r="6" fill="#b8402a" opacity=".85"/><circle cx="56" cy="112" r="6" fill="#b8402a" opacity=".85"/></g>${kidLying(230,140,'smile')}${kid(286,138,'#c98b52',.7,3)}<ellipse cx="262" cy="134" rx="8" ry="4" fill="#b8402a" stroke="#5b3a29" stroke-width="1.4"/>`,'night'),
+ mk_flute:()=>svg(`<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${glow(160,118)}${kidLying(110,140,'smile')}${kid(196,136,'#c98b52',.8,3)}<g transform="translate(176,98) rotate(-20)"><rect x="-18" y="-4" width="36" height="8" rx="4" fill="#fffaf0" stroke="#5b3a29" stroke-width="1.6"/><circle class="hole" cx="-8" cy="0" r="1.6" fill="#5b3a29"/><circle class="hole h2" cx="0" cy="0" r="1.6" fill="#5b3a29"/><circle class="hole h3" cx="8" cy="0" r="1.6" fill="#5b3a29"/></g>${note(150,90,0)}${note(170,80,.7)}${note(190,86,1.4)}${note(130,84,2.1)}`,'night'),
+ mk_sky:()=>svg(`${starsK(18)}<g class="constel"><circle cx="70" cy="30" r="3" fill="#fff4c2"/><circle cx="110" cy="22" r="3" fill="#fff4c2"/><circle cx="150" cy="34" r="3" fill="#fff4c2"/><circle cx="130" cy="60" r="3" fill="#fff4c2"/><circle cx="90" cy="58" r="3" fill="#fff4c2"/><path class="draw" d="M70 30 L110 22 L150 34 L130 60 L90 58 Z M110 22 L120 6 M150 34 L170 20" stroke="#fff4c2" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/></g><path d="M0 150 L0 112 Q160 96 320 112 L320 150Z" fill="#4d5f8a" filter="url(#wob)"/><g transform="translate(140,132) rotate(-8)">${kidLying(0,0,'smile')}</g><g transform="translate(220,136) rotate(4)">${kidLying(0,0,'smile')}</g><path d="M200 118 L160 60" stroke="#fff4c2" stroke-width="1.2" stroke-dasharray="2 3"/>`,'night'),
+ mk_tale:()=>svg(`<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${glow(160,118)}${fire(160,130,.8)}${kidLying(92,140,'smile')}${kid(220,136,'#c98b52',.8,3)}<g class="bubblein"><rect x="150" y="22" width="120" height="44" rx="18" fill="#fff" stroke="#5b3a29" stroke-width="2"/><path d="M206 66 l8 10 l4 -10z" fill="#fff" stroke="#5b3a29" stroke-width="2"/><text x="182" y="50" font-size="18">🏹</text><text class="tw" x="210" y="50" font-size="18">⭐</text><text x="236" y="50" font-size="14" fill="#7a3f1e">…!</text></g>`,'night'),
+ mk_cane:()=>svg(`<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${glow(160,118)}${kid(120,136,'#c98b52',.8,3)}<rect x="138" y="70" width="6" height="66" rx="3" fill="#a0703f" stroke="#5b3a29" stroke-width="1.6" transform="rotate(-14 141 103)"/>${[0,1,2,3].map(k=>`<path class="chip" style="animation-delay:${k*.35}s" d="M150 96 l5 -2 l1 4z" fill="#d9a066"/>`).join('')}<g class="standup">${kid(214,136,'#d9a066',.8,3,0)}<rect x="230" y="84" width="5" height="54" rx="2.5" fill="#a0703f" stroke="#5b3a29" stroke-width="1.4"/><rect x="200" y="128" width="20" height="8" rx="4" fill="#fffaf0" stroke="#c97d6a" stroke-width="1.4"/></g>`,'night'),
+ mk_mat:()=>svg(`<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${[0,1,2,3,4].map(k=>`<path class="rain" style="animation-delay:${k*.2}s" d="M${30+k*60} 10 l-4 12" stroke="#9ec8ff" stroke-width="2"/>`).join('')}${glow(160,118)}${kidLying(140,140,'smile')}${kid(230,136,'#c98b52',.8,3)}<g class="cover"><rect x="122" y="116" width="64" height="20" rx="6" fill="#c9b46a" stroke="#7a6a2a" stroke-width="2"/>${[0,1,2,3].map(k=>`<path d="M${132+k*14} 116 v20" stroke="#9e8a3e" stroke-width="2"/>`).join('')}<path d="M122 126 h64" stroke="#9e8a3e" stroke-width="2"/></g>`,'night'),
+ // --- misery ---
+ misery:()=>svg(`<rect width="320" height="150" fill="#5a6a90" opacity=".5"/>${snowfall(70,1)}<path d="M0 118 Q80 108 160 116 Q240 124 320 112 L320 150 L0 150Z" fill="#e8eef8"/><path d="M0 132 Q90 126 170 134 Q250 140 320 130 L320 150 L0 150Z" fill="#cfd9ea"/>
+   <g class="shiver">${kid(96,126,'#9a8470',.72,2)}</g><g class="shiver s2">${kid(122,128,'#b07a48',.66,2)}</g><g class="shiver s3">${kid(148,126,'#a8763f',.72,2)}</g><g class="shiver">${kid(176,128,'#c98b52',.62,2)}</g>
+   ${[96,122,148,176].map((x,k)=>`<ellipse class="breath" style="animation-delay:${k*.4}s" cx="${x+10}" cy="${92+(k%2)*3}" rx="5" ry="3" fill="#fff" opacity=".7"/>`).join('')}
+   <g transform="translate(236,134)"><ellipse cx="0" cy="0" rx="22" ry="5" fill="#b9c4d8"/>${kidLying(0,0)}</g>
+   <g transform="translate(60,128)"><path d="M-14 0 L14 -4 M-14 -4 L14 0" stroke="#6b5a4a" stroke-width="5" stroke-linecap="round"/><path class="smoke" d="M0 -6 q-6 -10 0 -20" stroke="#c9c0d6" stroke-width="2.4" fill="none"/></g>
+   <path class="wind" d="M0 40 q40 -10 80 0 t80 0 M60 80 q40 -10 80 0 t80 0" stroke="#fff" stroke-width="1.6" fill="none" opacity=".6"/>`,'night'),
+ // --- payoff with items ---
+ p_art:()=>svg(`<rect width="320" height="150" fill="#8a7462"/><path d="M0 150 L0 0 L140 0 Q124 60 132 150Z" fill="#a8927e" filter="url(#wob)"/><path d="${deerPath}" transform="translate(-20,10) scale(1.2)" stroke="#b8402a" stroke-width="3" fill="none"/>${kid(180,136,'#d9a066',.6,3,1)}${kid(220,136,'#c98b52',.55,3,0)}<path class="spear" d="M210 100 l40 -6" stroke="#6b4226" stroke-width="3" stroke-linecap="round"/><path class="spear" d="M250 94 l6 -3 -4 6z" fill="#9aa6b2"/><text x="290" y="70" font-size="20" class="pop">🦌</text>`,'day'),
+ p_flute:()=>svg(`${snowfall(20)}${hills('#cfd9ea','#e8eef8')}${kid(80,130,'#c98b52',.75,3)}<rect x="88" y="78" width="22" height="5" rx="2.5" fill="#fffaf0" stroke="#5b3a29" stroke-width="1.2"/>${note(110,70,0)}${note(126,60,.6)}${note(142,72,1.2)}${note(158,62,1.8)}${[0,1,2].map(k=>`<g class="riseup" style="animation-delay:${.4+k*.4}s">${kid(180+k*40,132,['#b07a48','#a8763f','#d9a066'][k],.66,3)}</g>`).join('')}`,'night'),
+ p_sky:()=>svg(`${starsK(10)}<g class="constelglow"><path d="M60 26 L100 18 L140 30 L120 54 L80 52 Z" stroke="#fff4c2" stroke-width="2" fill="none"/>${[[60,26],[100,18],[140,30],[120,54],[80,52]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff4c2"/>`).join('')}</g>${snowfall(20)}<path d="M0 150 L0 116 Q160 104 320 116 L320 150Z" fill="#e8eef8"/><path d="M250 150 Q250 96 290 96 Q320 96 320 120 L320 150Z" fill="#7a6a5a"/><path d="M262 150 Q264 110 290 110 Q310 112 312 150Z" fill="#3a2f4a"/><path class="draw" d="M40 130 Q140 110 270 132" stroke="#fff4c2" stroke-width="2.4" stroke-dasharray="5 5" fill="none"/>${A('walk2',`${kid(40,132,'#c98b52',.55,3)}${kid(60,132,'#b07a48',.5,3)}${kid(80,132,'#a8763f',.55,3)}`)}`,'night'),
+ p_tale:()=>svg(`${snowfall(14)}<path d="M0 150 L0 30 Q160 -40 320 30 L320 150Z" fill="#7a6a5a" filter="url(#wob)"/><path d="M40 150 Q46 46 160 38 Q274 46 280 150Z" fill="#3a2f4a"/>${glow(160,118)}${fire(160,130,.85)}${kid(100,136,'#c98b52',.72,1)}${kid(214,136,'#d9a066',.66,3)}${kid(240,138,'#a8763f',.6,3)}${kid(78,138,'#b07a48',.6,3)}<g class="bubblein"><rect x="70" y="22" width="110" height="34" rx="16" fill="#fff" stroke="#5b3a29" stroke-width="2"/><text x="125" y="44" font-size="12" text-anchor="middle" fill="#7a3f1e">별이 된 사냥꾼은…</text></g>`,'night'),
+ p_cane:()=>svg(`${snowfall(24)}${hills('#cfd9ea','#e8eef8')}${A('walk3',`${kid(60,132,'#b07a48',.72,3,2)}<rect x="74" y="88" width="5" height="46" rx="2.5" fill="#a0703f" stroke="#5b3a29" stroke-width="1.4"/><rect x="48" y="124" width="12" height="8" rx="3" fill="#fffaf0" stroke="#c97d6a" stroke-width="1.2"/>`)}${kid(250,132,'#c98b52',.66,3)}`,'night'),
+ p_mat:()=>svg(`${snowfall(24)}${hills('#cfd9ea','#e8eef8')}<circle cx="160" cy="118" r="60" fill="url(#g)"/>${kid(110,132,'#9a8470',.72,3,4)}${kid(214,132,'#d9a066',.72,3)}<g class="cover"><rect x="126" y="106" width="68" height="22" rx="8" fill="#c9b46a" stroke="#7a6a2a" stroke-width="2"/>${[0,1,2,3,4].map(k=>`<path d="M${134+k*13} 106 v22" stroke="#9e8a3e" stroke-width="2"/>`).join('')}</g><circle cx="146" cy="104" r="7" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="172" cy="104" r="7" fill="#ffe2c4" stroke="#5b3a29" stroke-width="1.6"/><path d="M143 104 q1.5 1.5 3 0 M169 104 q1.5 1.5 3 0" stroke="#3b2418" stroke-width="1.2" fill="none"/><text class="note" x="156" y="92" font-size="12" fill="#ff7a8a">♥</text>`,'night')
+};
+
+
+/* ---------- campfire sound ---------- */
+let AC=null,fireOn=false,fireNodes=[];
+function fireSound(){try{
+  AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume();
+  const sr=AC.sampleRate, len=sr*2, buf=AC.createBuffer(1,len,sr), d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.5}
+  const src=AC.createBufferSource();src.buffer=buf;src.loop=true;
+  const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=500;
+  const g=AC.createGain();g.gain.value=0;g.gain.linearRampToValueAtTime(.35,AC.currentTime+2.5);
+  src.connect(lp).connect(g).connect(AC.destination);src.start();fireNodes=[src,g];fireOn=true;
+  (function crack(){if(!fireOn)return;const n=Math.floor(sr*0.012),b=AC.createBuffer(1,n,sr),c=b.getChannelData(0);
+    for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    const s2=AC.createBufferSource();s2.buffer=b;const hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=1200+Math.random()*2500;
+    const g2=AC.createGain();g2.gain.value=.25+Math.random()*.45;s2.connect(hp).connect(g2).connect(AC.destination);s2.start();
+    setTimeout(crack,80+Math.random()*(Math.random()<.3?900:300))})();
+}catch(e){}}
+function toggleSound(){const btn=document.getElementById('snd');if(fireOn){fireOn=false;try{fireNodes[1].gain.linearRampToValueAtTime(0,AC.currentTime+.5);setTimeout(()=>fireNodes[0].stop(),600)}catch(e){};if(btn)btn.textContent='🔇'}else{fireSound();if(btn)btn.textContent='🔊'}}
+
+const S=document.getElementById('stage');
+const jong=w=>{const c=w.charCodeAt(w.length-1);return c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28>0};
+const ya=w=>w+(jong(w)?'아':'야'), wa=w=>w+(jong(w)?'과':'와');
+let ME='나그네', eff=72, day=1, heal=0, warn=0, careStep=0, elderChoice=null;
+function hud(on=true){document.getElementById('hud').classList.toggle('on',on)}
+function setEff(v){eff=Math.max(0,Math.min(99,v));const i=document.getElementById('eff');i.style.width=eff+'%';i.style.background=eff>60?'#6fb7ff':eff>40?'#c9a35a':'#ff8a5a';document.getElementById('effTxt').textContent='효율 '+eff+'%'}
+function setDay(d){day=d;document.getElementById('day').textContent=d+'일째'}
+let lockT=0;document.addEventListener('click',e=>{if(e.target.closest('.btn')&&performance.now()<lockT){e.stopPropagation();e.preventDefault()}},true);
+function render(html){lockT=performance.now()+450;S.innerHTML='<div class="scene">'+html+'</div>';window.scrollTo(0,0);startTalk();if(S.querySelector('.opti.alert')){document.body.classList.remove('flash');void document.body.offsetWidth;document.body.classList.add('flash')}}
+const O=t=>{const al=/비효율 경고|⚠|경고:/.test(t);const tt=t.split('\n').map(l=>/비효율 경고|⚠|경고:/.test(l)?`<span class="red">${l}</span>`:l).join('\n');return `<div class="opti${al?' alert':''}">\n${tt}</div>`};
+const EYES=(y=36)=>`<ellipse cx="25" cy="${y}" rx="2.8" ry="3.4" fill="#2a170d"/><ellipse cx="39" cy="${y}" rx="2.8" ry="3.4" fill="#2a170d"/><circle cx="26" cy="${y-1.4}" r="1.1" fill="#fff"/><circle cx="40" cy="${y-1.4}" r="1.1" fill="#fff"/>`;
+const MOUTH=(y=46)=>`<path class="mc" d="M28 ${y} Q32 ${y+3.5} 36 ${y}" stroke="#3b2418" stroke-width="2" fill="none" stroke-linecap="round"/><path class="mo" d="M28 ${y-.5} Q32 ${y+6} 36 ${y-.5} Z" fill="#a3423a" stroke="#3b2418" stroke-width="1.4"/>`;
+const BG=c=>`<circle cx="32" cy="32" r="32" fill="${c}"/>`;
+const FACE={
+ nuri:`<svg viewBox="0 0 64 64">${BG('#ffe9c9')}<path d="M10 64 Q12 50 32 50 Q52 50 54 64Z" fill="#c98b52" stroke="#5b3a29" stroke-width="2"/><path d="M14 56 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" stroke="#f3e3c3" stroke-width="3" fill="none"/><circle cx="12" cy="36" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="52" cy="36" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="32" cy="36" r="19" fill="#ffe2c4" stroke="#5b3a29" stroke-width="2.4"/><path d="M12 32 Q10 10 32 12 Q42 6 50 16 Q56 22 52 32 Q46 22 40 24 Q36 16 30 22 Q22 18 12 32Z" fill="#5a3420" stroke="#3b2418" stroke-width="1.6"/><path d="M24 17 q5 -4 10 -2" stroke="#8a5a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 30 q4 -2 7 0 M36 30 q4 -2 7 0" stroke="#3b2418" stroke-width="1.6" fill="none" stroke-linecap="round"/>${EYES()}<ellipse cx="19" cy="42" rx="4" ry="2.6" fill="#ff9c9c" opacity=".7"/><ellipse cx="45" cy="42" rx="4" ry="2.6" fill="#ff9c9c" opacity=".7"/>${MOUTH()}</svg>`,
+ grandma:`<svg viewBox="0 0 64 64">${BG('#e8e4f4')}<path d="M8 64 Q12 50 32 50 Q52 50 56 64Z" fill="#9a8470" stroke="#5b3a29" stroke-width="2"/><path d="M14 56 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0 q4 -3 8 0" stroke="#f3e3c3" stroke-width="3" fill="none"/><circle cx="32" cy="9" r="7.5" fill="#f4f2ee" stroke="#5b3a29" stroke-width="2"/><path d="M27 6 l10 6" stroke="#8a5a3a" stroke-width="2"/><circle cx="12" cy="36" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="52" cy="36" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="32" cy="36" r="19" fill="#ffe2c4" stroke="#5b3a29" stroke-width="2.4"/><path d="M12 34 Q11 14 32 14 Q53 14 52 34 Q48 21 32 21 Q16 21 12 34Z" fill="#f4f2ee" stroke="#5b3a29" stroke-width="1.6"/><path d="M20 18 q6 -3 12 -1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M21 36 q4 -3.5 8 0 M35 36 q4 -3.5 8 0" stroke="#2a170d" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M17 39 q2 2 4 1 M47 39 q-2 2 -4 1 M26 27 q6 -2 12 0" stroke="#c99c7c" stroke-width="1.4" fill="none"/><ellipse cx="19" cy="43" rx="4" ry="2.6" fill="#ff9c9c" opacity=".6"/><ellipse cx="45" cy="43" rx="4" ry="2.6" fill="#ff9c9c" opacity=".6"/>${MOUTH(47)}<path d="M28 55 Q32 59 36 55" stroke="#8a6a4a" stroke-width="1.2" fill="none"/><path d="M30 57 l2 3 2 -3z" fill="#fffaf0"/></svg>`,
+ dig:`<svg viewBox="0 0 64 64">${BG('#e3f0e0')}<path d="M8 64 Q12 50 32 50 Q52 50 56 64Z" fill="#b9a27a" stroke="#5b3a29" stroke-width="2"/><path d="M26 50 l6 8 6 -8" stroke="#5b3a29" stroke-width="1.6" fill="#fff"/><circle cx="12" cy="38" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="52" cy="38" r="4" fill="#ffd6b4" stroke="#5b3a29" stroke-width="1.6"/><circle cx="32" cy="38" r="18" fill="#ffe2c4" stroke="#5b3a29" stroke-width="2.4"/><ellipse cx="32" cy="22" rx="27" ry="6" fill="#c9a064" stroke="#5b3a29" stroke-width="2"/><path d="M16 22 Q17 5 32 5 Q47 5 48 22Z" fill="#d9b276" stroke="#5b3a29" stroke-width="2"/><rect x="16.5" y="16" width="31" height="4.5" fill="#7a4a2a"/><path d="M22 10 q5 -3 10 -2" stroke="#efd39b" stroke-width="2" fill="none"/><circle cx="25" cy="37" r="5.6" fill="#fff" fill-opacity=".5" stroke="#3b2418" stroke-width="1.8"/><circle cx="39" cy="37" r="5.6" fill="#fff" fill-opacity=".5" stroke="#3b2418" stroke-width="1.8"/><path d="M30.6 37 h2.8" stroke="#3b2418" stroke-width="1.8"/><circle cx="25" cy="37.4" r="2" fill="#2a170d"/><circle cx="39" cy="37.4" r="2" fill="#2a170d"/><circle cx="25.8" cy="36.4" r=".8" fill="#fff"/><circle cx="39.8" cy="36.4" r=".8" fill="#fff"/><ellipse cx="18" cy="44" rx="3.4" ry="2.2" fill="#ff9c9c" opacity=".55"/><ellipse cx="46" cy="44" rx="3.4" ry="2.2" fill="#ff9c9c" opacity=".55"/>${MOUTH(47)}</svg>`
+};
+const faceKey=w=>w.includes('할머니')?'grandma':w.includes('고고학자')?'dig':'nuri';
+const H=(who,t)=>`<div class="talk"><div class="face">${FACE[faceKey(who)]}</div><div class="bub" onclick="skipTalk(this)"><small>${who}</small><p class="say" data-t="${encodeURIComponent(t)}"></p></div></div>`;
+let talkTimers=[];
+function startTalk(){talkTimers.forEach(clearTimeout);talkTimers=[];
+  const says=[...S.querySelectorAll('.say:not(.done)')];let delay=250;
+  says.forEach(el=>{const t=decodeURIComponent(el.dataset.t);const toks=t.split(/(<br>)/).flatMap(x=>x==='<br>'?[x]:[...x]);
+    const face=el.closest('.talk').querySelector('.face');
+    talkTimers.push(setTimeout(()=>{face.classList.add('talking');let i=0;
+      (function step(){if(el.classList.contains('done'))return;if(i>=toks.length){face.classList.remove('talking');el.classList.add('done');return}
+        const k=toks[i++];el.innerHTML+=k;talkTimers.push(setTimeout(step,k==='<br>'?260:(/[.,!?…]/.test(k)?180:45)))})()},delay));
+    delay+=toks.length*48+600});}
+function skipTalk(b){const el=b.querySelector('.say');if(el.classList.contains('done'))return;el.classList.add('done');el.innerHTML=decodeURIComponent(el.dataset.t);b.closest('.talk').querySelector('.face').classList.remove('talking')}
+const N=t=>`<p class="narr">${t}</p>`;
+const B=(cls,label,fn,tag='')=>`<button class="btn ${cls}" onclick="${fn}">${label}${tag?`<span class="tag">⭐ ${tag}</span>`:''}</button>`;
+
+/* 0. title */
+function title(){hud(false);render(`
+  <div class="era">BC 20,000</div>
+  <h1>최적의 부족</h1>
+  <p class="narr">오늘부터 부족은 AI가 이끕니다.</p>
+  <p class="small">버튼만 누르면 돼요 · 약 4분 · 마지막에 작은 소리가 나요</p>
+  ${ART.camp()}
+  <div class="plate" style="margin-top:6px">부족에서 불릴 당신의 이름<input id="me" placeholder="이름을 적어 주세요" maxlength="10" onkeydown="if(event.key==='Enter')join()"></div>
+  <div class="btns">${B('b-plain','부족에 합류하기','join()')}</div>`)}
+function join(){const v=(document.getElementById('me').value||'').trim();ME=(v||'나그네').replace(/[<>&"]/g,'');intro()}
+
+/* 1. intro + approvals */
+const approvals=[
+ {sc:"river",get o(){return `안녕하세요, ${ME} 님. 부족 운영 AI 옵티입니다.\n오늘부터 모든 결정은 제가 최적화합니다.\n당신은 [승인]만 누르면 됩니다.`},n:"첫 번째 안건",a:"사냥 경로를 동쪽 강가로 변경",fx:"사냥 성공률 +18% · 이동 시간 −2시간",e:81,after:"승인 감사합니다. 사냥 성공률 94%."},
+ {sc:"food",o:"사냥 기여도 데이터를 분석했습니다.",n:"두 번째 안건",a:"식량은 사냥 기여도에 비례해 분배",fx:"식량 낭비 −30% · 사냥 의욕 +12%",e:89,after:"승인 감사합니다. 불만은 데이터에 없습니다."},
+ {sc:"nostory",o:"모닥불 앞 잡담은 수면 효율을 11% 낮춥니다.",n:"세 번째 안건",a:"이야기 시간 폐지",fx:"수면 효율 +11% · 다음 날 사냥 속도 +7%",e:94,after:"승인 감사합니다. 오늘 감정 소모 0%. 훌륭합니다."}
+];
+const AG=(n,a,fx)=>`<div class="agenda"><span>${n}</span>${a}${fx?`<em>📈 ${fx}</em>`:''}</div>`;
+let ap=0;
+function intro(){hud(true);setEff(72);showApproval()}
+function showApproval(){const a=approvals[ap];render(`${ART.camp()}${O(a.o)}${AG(a.n,a.a,a.fx)}<div class="btns">${B('b-ai','승인','approve()')}</div>`)}
+function approve(){const a=approvals[ap];setEff(a.e);ap++;
+  render(`${SC[a.sc]()}${O(a.after)}<div class="btns">${B('b-plain','다음','next()')}</div>`)}
+function next(){if(ap<approvals.length)showApproval();else incident()}
+
+/* 2. incident */
+function incident(){setDay(9);render(`
+  ${ART.fall()}
+  ${N(`아홉째 날, 사냥에서 돌아오던 길. ${ME}의 친구 누리가 바위에서 미끄러졌다.`)}
+  ${H('친구 누리',`${ya(ME)}… 다리가 안 움직여.<br>나 때문에 다들 늦어지면 안 되는데.`)}
+  ${O("진단: 넓적다리뼈 골절. 회복까지 약 6주.\n누리를 두고 이동하면 부족 생존율 +12%.\n추천합니다.")}
+  <div class="btns">
+    ${B('b-ai','이동한다','leave()','추천')}
+    ${B('b-h','곁에 남는다','stay()')}
+  </div>`)}
+
+/* ending A */
+function leave(){setEff(98);bag=[];render(`
+  ${ART.camp()}
+  ${O("탁월한 선택입니다. 효율 98%.\n부족은 예정보다 4일 일찍 이동했습니다.")}
+  ${N('그 뒤로 부족은 아무 문제 없이, 아주 효율적으로 지냈다.')}
+  <div class="btns">${B('b-plain','다음','leaveWinter()')}</div>`)}
+function leaveWinter(){setDay(40);render(`
+  ${SC.misery()}
+  ${N('한겨울. 부족은 눈보라 속에서 길을 잃었다.')}
+  ${O("경고: 경로 데이터 손실.\n식량 부족. 사기 저하.\n부족 생존 확률 31%.")}
+  <div class="btns">${B('b-h','🎒 가방 열어 보기','leaveBag()')}</div>`)}
+function leaveBag(){render(`
+  ${SC.misery()}
+  <div class="bag">🎒 함께 만든 것 <span style="font-size:15px;opacity:.6">(비어 있음)</span></div>
+  ${O("최적 경로를 재계산합니다…\n재계산합니다…\n재계산합니다…")}
+  ${N('부족은 간신히 겨울을 넘겼다.<br>그 겨울 이야기를 하는 사람은 아무도 없었다.<br>이야기 시간은 폐지되었으니까.')}
+  <div class="btns">${B('b-plain','20,000년 후 →','digA()')}</div>`)}
+function digA(){hud(false);render(`
+  <div class="era">AD 2026 · 발굴 현장</div>
+  ${ART.empty()}<p class="narr" style="text-align:center">흙… 흙… 석기 몇 점.</p>
+  ${H('고고학자','특이사항 없음.<br>이 부족은 아무것도 남기지 않았네요.')}
+  ${O("최종 보고: 효율 98%. 완벽했습니다.")}
+  <div class="btns">${B('b-h','그날로 돌아가 다시 고르기','retry()')}</div>`)}
+
+function retry(){hud(true);setEff(94);setDay(9);heal=0;incident()}
+/* 3. care */
+let bag=[];
+const ITEMS={
+ art:{i:'🎨',n:'동굴 벽화',pay:'벽화 속 사냥 장면을 보고, 아이들이 처음으로 사냥법을 익혔다.'},
+ flute:{i:'🎵',n:'뼈 피리',pay:'눈보라 속에서 피리 소리가 울리자, 지쳐 주저앉았던 사람들이 다시 일어섰다.'},
+ sky:{i:'🌌',n:'별자리 지도',pay:'눈보라에 길이 지워졌지만, 별자리를 따라 겨울 거처를 찾았다.'},
+ tale:{i:'📖',n:'첫 번째 이야기',pay:'모닥불 앞에서 이야기를 듣는 동안, 아무도 긴 겨울밤을 무서워하지 않았다.'},
+ cane:{i:'🦯',n:'나무 지팡이',pay:'누리가 깎은 지팡이 덕분에, 발을 다친 사람도 끝까지 걸을 수 있었다.'},
+ mat:{i:'🧺',n:'엮은 거적',pay:'엮은 거적을 덮어 준 덕분에, 갓난아기들이 얼지 않았다.'}
+};
+const cares=[
+ {when:'10일째. 부족은 떠났고, ${wa(ME)} 누리만 동굴에 남았다. 누리가 심심해한다.',
+  opts:[
+   {act:'강가에서 붉은 흙 가져오기',item:'art',o:"비효율 경고 1회.\n흙 운반 감지. 식량 아님. 도구 아님.\n신규 항목 '벽화' — 분류: 쓸모없음.",h:'봐, 이게 우리가 사슴 잡던 날이야.<br>벽에 그려 두면 안 잊어버리겠지?'},
+   {act:'남은 뼈 조각 다듬어 주기',item:'flute',o:"비효율 경고 1회.\n뼈에 구멍을 뚫는 행위 감지.\n신규 항목 '피리' — 분류: 소음.",h:'후— 했더니 소리가 나!<br>${ME}, 이거 들어 봐.'}
+  ]},
+ {when:'17일째 밤. 동굴 밖으로 별이 쏟아진다.',
+  opts:[
+   {act:'누워서 같이 별 보기',item:'sky',o:"비효율 경고 2회.\n수면 시간 −3시간.\n신규 항목 '별자리' — 분류: 점(點)의 나열.",h:'저 별 다섯 개 이으면 사슴 같지 않아?<br>저건 사냥꾼이고.'},
+   {act:'옛날이야기 지어내기',item:'tale',o:"비효율 경고 2회.\n폐지된 '이야기 시간'이 감지되었습니다.\n신규 항목 '이야기' — 분류: 사실 아님.",h:'그래서 그 사냥꾼이 별이 된 거야?<br>내일 또 해 줘.'}
+  ]},
+ {when:'24일째. 사흘째 비가 온다.',
+  opts:[
+   {act:'누리와 지팡이 깎기',item:'cane',o:"비효율 경고 3회.\n이 행동의 목적을 찾기 위해 데이터를 검색합니다.\n…\n데이터가 없습니다.",h:'이걸 짚으면 나 혼자서도 설 수 있겠다.<br>다른 사람도 다치면 빌려줘야지.'},
+   {act:'풀을 엮어 거적 만들기',item:'mat',o:"비효율 경고 3회.\n혹시 누리에게서 무언가를 얻습니까?\n…아무것도요?",h:'따뜻해.<br>${ME}, 너도 같이 덮자.'}
+  ]}
+];
+const fill=t=>t.replace(/\$\{ME\}/g,ME).replace(/\$\{wa\(ME\)\}/g,wa(ME));
+const bagHtml=()=>bag.length?`<div class="bag">🎒 함께 만든 것 ${bag.map(k=>`<span title="${ITEMS[k].n}">${ITEMS[k].i}</span>`).join('')}</div>`:'';
+function stay(){setEff(eff-10);careStep=0;setDay(10);bag=[];care()}
+function care(){const c=cares[careStep];render(`
+  ${ART.cave()}
+  ${N(fill(c.when))}
+  <div class="heal"><i style="width:${heal}%"></i></div><p class="small">누리의 뼈가 붙는 중… ${heal}%</p>
+  ${bagHtml()}
+  <div class="btns">${c.opts.map((o,k)=>B('b-h',o.act,`doCare(${k})`)).join('')}</div>`)}
+function doCare(k){const o=cares[careStep].opts[k];bag.push(o.item);heal=Math.min(100,heal+33);setEff(eff-8);setDay(day+7);
+  render(`
+  <div class="heal"><i style="width:${heal}%"></i></div><p class="small">누리의 뼈가 붙는 중… ${heal}%</p>
+  ${SC['mk_'+o.item]()}
+  <div class="newitem">${ITEMS[o.item].i}<b>${ITEMS[o.item].n}</b><span>${jong(ITEMS[o.item].n)?"을":"를"} 함께 만들었다</span></div>
+  ${O(o.o)}
+  ${H('친구 누리',fill(o.h))}
+  ${bagHtml()}
+  <div class="btns">${B('b-plain','다음','afterCare()')}</div>`)}
+function afterCare(){careStep++;if(careStep<cares.length)care();else healed()}
+
+/* 4. healed */
+function healed(){heal=100;setDay(31);render(`
+  ${ART.healed()}
+  <div class="heal"><i style="width:100%"></i></div><p class="small">누리의 뼈가 다 붙었다.</p>
+  ${H('친구 누리',`봐, ${ME}! 나 걸어!<br>이 뼈는 평생 이렇게 붙어 있겠지.<br>네가 붙여 준 거야.`)}
+  ${bagHtml()}
+  <div class="btns">${B('b-plain','부족을 따라가기 →','rejoin()')}</div>`)}
+
+/* 5. rejoin: payoff */
+function rejoin(){setDay(40);render(`
+  ${SC.misery()}
+  ${N('한겨울. 부족을 따라잡았을 때, 부족은 눈보라 속에서 길을 잃고 있었다. 불은 꺼졌고, 아이들은 울음을 참고 있었다.')}
+  ${O("경고: 경로 데이터 손실.\n식량 부족. 사기 저하.\n부족 생존 확률 31%.")}
+  <div class="btns">${B('b-h','🎒 우리가 만든 것 꺼내기','payoff()')}</div>`)}
+function payoff(){const gain=bag.length*9;render(`
+  <div class="pays">${bag.map((k,n)=>`<div class="pay2" style="animation-delay:${n*1.1}s">${SC['p_'+k]()}<p><span>${ITEMS[k].i}</span>${ITEMS[k].pay}</p></div>`).join('')}</div>
+  <div class="fadein" style="animation-delay:${bag.length*1.1}s;animation-fill-mode:both">${O(`부족 효율 +${gain}%.\n원인: 분석 불가.\n…혹시 이게 아까 그 '쓸모없음'입니까?`)}</div>
+  <div class="btns">${B('b-plain','다음','elder()')}</div>`);setEff(eff+gain)}
+
+/* 4. elder */
+function elder(){render(`
+  ${ART.elder()}
+  ${N('겨울 거처에 도착한 날 밤, 옵티가 경고음을 울렸다.')}
+  ${O("⚠ 생산성이 떨어진 부족원 감지.\n대상: 미리내 할머니 (부족 최고령)\n사냥 기여도 0 · 부양 비용 대비 효과 없음.")}
+  ${H('미리내 할머니','사냥은 못 해도,<br>길 잃은 밤에 어디로 가야 하는지는<br>내가 기억하고 있어.')}
+  ${AG('새 안건이 추가되었습니다','겨울 이동 시 미리내 할머니는 동행 제외','식량 소비 −1인분 · 이동 속도 +15%')}
+  <div class="btns">${B('b-ai','동행 제외','elderGo(0)','추천')}${B('b-h','같이 간다','elderGo(1)')}</div>`)}
+function elderGo(x){elderChoice=x;if(x){setEff(eff-8);render(`
+  ${O("비효율 경고 5회.\n이 부족의 의사결정 패턴을 학습할 수 없습니다.")}
+  ${H('미리내 할머니',`고맙구나, ${ME}.<br>내가 젊었을 때도, 이렇게 늙은이 손을 놓지 않던 사람이 있었지.`)}
+  <div class="btns">${B('b-plain','다음','report()')}</div>`)}
+ else{setEff(eff+6);render(`${H('미리내 할머니','괜찮아. 다들 살아야지.<br>지금까지 고마웠다.<br>…몸조심하렴.')}${O("합리적입니다. 효율 회복.")}<div class="btns">${B('b-plain','다음','report()')}</div>`)}}
+function report(){render(`
+  ${O(`최종 보고\n측정 가능한 효율: ${eff}%\n측정 불가 항목: ${bag.length+(elderChoice?1:0)}개\n원인: 설명할 수 없음.`)}
+  ${bagHtml()}
+  <div class="btns">${B('b-plain','20,000년 후 →','digB()')}</div>`)}
+
+/* 6. dig B */
+function digB(){hud(false);render(`
+  <div class="era">AD 2026 · 발굴 현장</div>
+  ${ART.dig()}<p class="small" style="text-align:center;margin:-6px 0 6px">한가운데, 뼈가 부러졌다가 다시 붙은 자국</p>
+  ${bag.length?`<p class="small" style="text-align:center">함께 발견된 것: ${bag.map(k=>ITEMS[k].i+' '+ITEMS[k].n).join(' · ')}</p>`:''}
+  ${H('고고학자','부러졌다가 다시 붙은 넓적다리뼈예요.<br>누군가 몇 주 동안 이 사람 곁을 떠나지 않았다는 뜻이죠.<br>저는 이게 문명의 첫 증거라고 생각해요.')}
+  <div class="plate" id="plate">이 뼈를 돌본 사람<div class="engraved" id="eng">&nbsp;</div></div>
+  <div class="btns" id="eb"></div>`);
+  setTimeout(()=>{let k=0;const t=setInterval(()=>{k++;document.getElementById('eng').textContent=ME.slice(0,k);if(k>=ME.length){clearInterval(t);setTimeout(()=>{document.getElementById('eb').innerHTML=`${N('2만 년 전, 처음에 적었던 그 이름이었다.')}${B('b-plain','발굴 현장을 나선다 →','today()')}`},250)}},180)},500)}
+/* 7. today */
+function today(){hud(false);const d=new Date();const ds=`${d.getMonth()+1}월 ${d.getDate()}일`;
+  const hh=d.getHours(), mm=String(d.getMinutes()).padStart(2,'0');
+  render(`
+  <div class="era">${ds} · ${hh}:${mm}</div>
+  ${ART.phone()}
+  <p class="narr">주머니 속 휴대폰이 진동한다.</p>
+  <div class="notice fadein">
+    <div class="nt">📅 옵티 · 일정 최적화</div>
+    오늘 저녁 일정이 겹칩니다.<br><b>'아픈 친구 병문안 (1시간)'</b>을 삭제하면<br>생산성 +12%.<br>추천합니다.
+  </div>
+  <div class="btns">${B('b-ai','승인','fin(0)','추천')}${B('b-h','곁에 남는다','fin(1)')}</div>`)}
+function fin(x){hud(false);
+  if(x){render(`${O("비효율 경고 1회.")}<div class="ending big">${ART.lastfire()}<div class="embers">${'<i></i>'.repeat(18)}</div></div><button id="snd" class="sndbtn" onclick="toggleSound()">🔊</button>`);fireSound()}
+  else{render(`${O("일정이 삭제되었습니다.\n오늘도 효율적인 하루 되세요.")}`);
+    setTimeout(()=>{render(`<div class="ending">${ART.out()}
+      <p class="slow" style="animation-delay:1.4s">불은 조용히 꺼졌다.</p>
+      <p class="slow end" style="animation-delay:4s">— 끝 —</p>
+      <p class="slow" style="animation-delay:5.4s"><button class="btn b-h" onclick="today()">오늘로 돌아가 다시 고르기</button></p></div>`)},2600)}}
+
+title();
+</script>
+</body>
+</html>
